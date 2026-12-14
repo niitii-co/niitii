@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+        <h1 class="text-3xl font-semibold tracking-tight">{{ _('Notifications') }}</h1>
+        <section id="cards" class="space-y-2">
+          {% for n in notifications %}
+            <div name="card" class="shadow-sm rounded-md dark:shadow-black/50 p-2 mt-4">
+              <div class="flex items-center justify-between">
+                <div class="flex flex-col items-center">
+                  <div class="flex items-center text-xl font-semibold">
+                    {% if n.item_type == 'comment' %}
+                    <a href="{{ url_for('main.post', id=n.item_id) }}">{{ n.get_payload()['title'] }}</a>
+                    {% else %}
+                    {{ n.get_payload()['title'] }}
+                    {% endif %}
+                  </div>
+                </div>
+
+              <div name="cardTricolon" class="flex items-center">
+                <div class="relative inline-block ">
+                  <button type="button" name="cardMenuBtn" class="px-2 rounded-full" data-toggle-btn>
+                    {{ macros.svg('size-4 lg:size-6 inline', 'tricolon') }}
+                  </button>
+
+                  <div name="cardMenu" class="hidden absolute flex flex-col right-0 rounded-md bg-white dark:bg-black gap-y-2 p-1 z-10" data-menu>
+                    <button type="button" name="delBtn" class="text-sm text-red-600 rounded-md px-0.5">{{ _('delete') }}</button>
+                    <dialog class="m-auto rounded-lg p-6 backdrop:bg-gray-400/50 w-full max-w-sm">
+                      <form action="{{ url_for('main.del_notification', id=n.id) }}" method="post">
+                        <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                        <input name="utcOffset" type="hidden" value="">
+                        <input name="inputId" type="hidden" value="{{ n.id }}">
+                        <div class="flex justify-center space-x-10">
+                          <button type="button" name="clsDial" formmethod="dialog" class="{{ macros.submitClass('gray') }}">{{ _('Cancel') }}</button>
+                          <button type="submit" name="delCard" class="{{ macros.submitClass('red') }}">{{ _('Delete') }}</button>
+                        </div>
+                      </form>
+                    </dialog>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="prose prose-sm md:prose-base dark:prose-invert prose-p:mt-0.5 prose-p:mb-0 prose-p:leading-relaxed max-w-none">
+              <div name="body" class="py-2">
+                {% if n.item_type == 'comment' %}
+                {{ n.get_payload()['body'] | safe}}{{ n.get_payload()['author'] | safe}}
+                {% elif n.item_type == 'chatii' %}
+                <a href="{{ url_for('main.chatii', room=n.get_payload()['body']) }}" class="inline-block bg-blue-600 text-xs text-white rounded-lg px-3 py-2 no-underline">{{n.get_payload()['body']}}</a>
+                {% else %}
+                {{ n.get_payload()['body'] | safe}} {{ n.get_payload()['author'] | safe}}
+                {% endif %}
+              </div>
+            </div>
+            {% set sender = n.get_payload()['sender'] %}
+            <div class="flex justify-between has-[>:only-child]:justify-end text-xs me-4">
+            {% if sender %}
+              <a href="{{ url_for('main.user', username=sender) }}" target="_blank" rel="noopener noreferrer">{{ sender}}</a>
+            {% endif %}
+              <time datetime="{{n.timestamp}}"></time>
+            </div>
+          </div>
+          {% endfor %}
+        </section>
+
+      {{ macros.pagination(pagination, 'main.notification') }}
+
+      <script type="module">
+        import { timestamp, hideDropdown, setUTC, fetchPage } from '/static/js/module.js';
+        setUTC();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          if (e.submitter.name === 'delCard') {
+            fetchPage(e.target, e.submitter, true);
+            e.target.closest('dialog').close();
+            e.target.closest('[name="card"]').remove();
+          }
+          else {
+            fetchPage(e.target, e.submitter, true)
+              .then(() => {
+                window.location.reload();
+              });
+          }
+        });
+
+        main.addEventListener('click', (e) => {
+
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const cards = newDoc.querySelector('#cards').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#cards').innerHTML = cards;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+                timestamp(options);
+              })
+              .catch(error => {
+                console.error(error.message);
+              });
+          }
+
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.name === 'cardMenuBtn') {
+              hideDropdown(eBtn);
+              const parent = eBtn.closest('[name="cardTricolon"]');
+              const menu = parent.querySelector('[name="cardMenu"]');
+              menu.classList.toggle('hidden');
+            }
+            else if (eBtn.name === 'delBtn') {
+              const card = eBtn.closest('[name="cardMenu"]');
+              const delDial = card.querySelector('dialog');
+              delDial.showModal();
+            }
+            else if (eBtn.name === 'clsDial') {
+              const dialog = eBtn.closest('dialog');
+              dialog.close();
+            }
+          }
+        });
+      </script>
+{% endblock %}

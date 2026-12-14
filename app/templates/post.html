@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+        <header class="flex justify-between items-center">
+          <div class="flex items-center space-x-2">
+            {{ macros.avatar(user, 'size-10 rounded-full object-cover', 'data-no-lightbox') }}
+            <div>
+              <a href="{{ url_for('main.user', username=user.username) }}" target="_blank" rel="noopener noreferrer">
+                <div class="flex items-center font-semibold space-x-1">
+                  {{ macros.name(user) }}
+                </div>
+              </a>
+              <div class="leading-none">
+                <time name="postTime" datetime="{{post.timestamp}}" class="text-xs"></time>
+                {% if post.edit_timestamp %}
+                *<time name="editTime" datetime="{{post.edit_timestamp}}" class="text-xs"></time>
+                {% endif %}
+                {% if post.locked %}
+                <span id="locked">
+                  {{ macros.svg('size-4 pb-0.5 inline', 'lock', 'gray') }}
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if sameUser or canMod %}
+          <div class="flex items-center">
+            <a href="{{ url_for('main.edit_post', id=post.id) }}" title="{{ _('Edit') }}" class="px-2 pb-1 rounded-lg">
+              {{ macros.svg('size-5 inline', 'edit-post') }}
+            </a>
+          </div>
+          {% endif %}
+        </header>
+
+        <h1 class="sm:text-3xl lg:text-2xl font-bold tracking-tight pt-2 pb-4">
+          {{ post.title }}
+        </h1>
+
+       {% if post.tags or post.label or post.nsfw %}
+        <div class="flex flex-wrap gap-2 items-center text-xs">
+            {% if post.tags %}
+            {% for tag in post.tags %}
+            <a href="{{ url_for('main.view_tag', name=tag.name) }}" class="bg-gray-400 rounded px-1 py-0.5">{{ tag.name }}</a>
+            {% endfor %}
+            {% endif %}
+            {% if post.label %}
+            <span class="bg-yellow-100 text-yellow-800 rounded px-1 py-0.5">{{ post.label }}</span>
+            {% endif %}
+            {% if post.nsfw %}
+            <span class="bg-red-100 text-red-800 rounded px-1 py-0.5">NSFW</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% set photos = post.get_photo() %}
+        {% if photos and photos['link'] %}
+        <div class="relative w-full h-full max-w-3xl mx-auto overflow-hidden rounded-md mt-2 group" id="carousel-slides">
+          <div id="carouselInner" class="flex transition-transform duration-500 ease-out">
+            {% for p in photos['link'] %}
+            <div class="min-w-full h-64 md:h-96 lg:h-128 flex items-center justify-center">
+              <img src="{{ photos['link'][loop.index0]}}" class="object-contain rounded-md" alt="Image {{ loop.index }}">
+            </div>
+            {% endfor %}
+          </div>
+          {% if (photos['link'] | length) > 1 %}
+          <button type="button" id="prevBtn" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white py-6 px-1 rounded-full hover:bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            {{ macros.svg('size-6 inline', 'chevron-left') }}
+          </button>
+          <button type="button" id="nextBtn" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white py-6 px-1 rounded-full hover:bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            {{ macros.svg('size-6 inline', 'chevron-right') }}
+          </button>
+          {% endif %}
+          <div id="indicators" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex space-x-2">
+            {% for p in photos['link'] %}  
+            <button type="button" name="index" value="{{ loop.index0 }}" class="size-3 rounded-full bg-gray-400/50 transition-colors"></button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+<!--MAIN CONTENT-->
+        <article name="postBody" class="prose prose-sm md:prose-base dark:prose-invert prose-p:my-1 prose-p:leading-relaxed mt-6">
+          {{ post.body_html | safe if post.body_html else post.body }}
+        </article>
+
+        <section class="mt-6">
+          <div class="text-sm lg:text-xl md:text-md flex justify-between items-center">
+            <div>
+            {% if authUser %}
+              <form action="{{ url_for('main.vote_post', id=post.id) }}" method="post" class="inline">
+                <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                <input name="utcOffset" type="hidden" value="">
+                <input name="inputId" type="hidden" value="{{ post.id }}">
+                <button type="submit" id="votePost" name="submit" value="votePost" class="px-1.5 py-0.5 rounded-full ring-1 ring-inset ring-gray-400">
+                  {{ macros.svg('size-4 lg:size-5 pb-1 inline', 'vote') }}
+                  <span class="pe-1.5">{{ post.votes }}</span>
+                </button>
+              </form>
+            {% else %}
+              <button type="button" class="p-1 rounded-md">
+                  {{ macros.svg('size-4 lg:size-5 pb-1 inline', 'vote') }}
+                <span class="pe-1">{{ post.votes }}</span>
+              </button>
+            {% endif %}
+              <span class="ms-2 md:ms-4 lg:ms-6">
+              {{ post.comments }} {{ _('Comments') }} ({{ post.removed_comments }})
+              </span>
+            {% if sameUser and post.direct_comments > 0 %}
+              <a href="{{ url_for('main.direct_comment', id=post.id) }}" class="ps-2.5 pt-1.5 pb-0.5 md:ms-4 rounded-lg">
+                {{ macros.svg('size-6 inline', 'eyeglasses') }}
+              </a>
+            {% endif %}
+            {% if authUser and post.comments > 1 %}
+              <a href="{{ url_for('main.my_comment', id=post.id) }}" title="{{ _('My comment') }}" class="px-2 py-1 md:ms-4 rounded-lg">
+                {{ macros.svg('size-6 inline', 'my-comment') }}
+              </a>
+            {% endif %}
+            </div>
+
+            {% if authUser %}
+<!--REPORT POST-->
+              <div class="relative inline-block">
+              <button type="button" name="flagMenuBtn" title="{{ _('Flag') }}" class="px-2 gap-x-1 text-xs inline-flex items-center rounded-full px-1 py-1 text-sm ring-1 ring-inset ring-gray-400" data-toggle-btn>
+                {{ macros.svg('size-4 inline text-red-600', 'flag', 'currentColor') }}
+                <span id="flagCount">{{ post.flags }}</span>
+              </button>
+
+              <div id="flagdropdown"  tabindex="-1" class="absolute right-0 z-10 mt-2 origin-top-right rounded-md p-1 bg-white dark:bg-black ring-1 ring-black ring-opacity-5 focus:outline-none hidden" data-menu>
+                <div>
+                  <form action="{{ url_for('main.flag_post', id=post.id) }}" method="post">
+                  <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                  <input name="utcOffset" type="hidden" value="">
+                  <p class="px-2 py-1 text-xs font-semibold uppercase tracking-wider">{{ _('REPORT') }}</p>
+                  <button type="submit" name="flag" value="NSFW" class="w-full block px-1.5 py-0.5 text-xs" tabindex="-1">
+                    {{ _('NSFW') }}
+                  </button>
+                  <button type="submit" name="flag" value="SPAM" class="w-full block px-1.5 py-0.5 text-xs dark:bg-black" tabindex="-1">
+                    {{ _('Spam') }}
+                  </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+<!--COMMENT FORM-->
+          {% if not (post.locked or post.disable_comments) and authUser %}
+            {% set pin = True if (post.pin_comments < 2) and (sameUser or canMod) %}
+            {% set direct = True if not sameUser %}
+
+          <form action="{{ url_for('main.comment', id=post.id) }}" method="post" class="mt-12 px-2">
+              <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+              <input name="utcOffset" type="hidden" value="">
+              <input name="commentId" type="hidden" value="{{ commentId }}">
+              <textarea id="commentBody" maxlength="5000" minlength="1" name="body" rows="2" autocomplete="off"  class="w-full text-sm rounded-lg border border-gray-400 resize-none outline-none px-3 py-1.5 focus:border-gray-400" required></textarea>
+              <div class="flex justify-between items-center mt-3">
+                <div>
+                  <label title="{{ _('Anon') }}" class="inline-flex items-center ms-2 cursor-pointer select-none">
+                    <input type="checkbox" name="ghostComment" class="peer hidden" />
+                    {{ macros.svg('size-6 p-0.5  flex items-center justify-center rounded-sm peer-checked:bg-blue-500', 'avatar', 'currentColor') }}
+                  </label>
+
+                  {% if direct %}
+                  <label title="{{ _('Direct') }}" class="inline-flex items-center ms-2 cursor-pointer select-none">
+                    <input type="checkbox" name="directComment" class="peer hidden" />
+                    {{ macros.svg('size-6 ps-1.5 pt-1.5 flex items-center justify-center rounded-sm peer-checked:bg-blue-500', 'eyeglasses') }}
+                  </label>
+                  {% endif %}
+
+                  {% if pin %}
+                  <label title="{{ _('Pin') }}" class="inline-flex items-center ms-2 cursor-pointer select-none">
+                    <input type="checkbox" name="pinComment" class="peer hidden" />
+                    {{ macros.svg('size-6 ps-1.5 pt-1.5 flex items-center justify-center rounded-sm peer-checked:bg-blue-500', 'pin', 'currentColor') }}
+                  </label>
+                  {% endif %}
+                </div>
+
+                <button type="submit" name="comment" class="{{ macros.submitClass('blue') }}">
+                  {{ _('Submit') }}
+                </button>
+              </div>
+          </form>
+          {% endif %}
+        </section>
+
+<!--COMMENTS CARDS -->
+        <section id="comments" class="space-y-2 mt-4">
+          {% for c in comments %}
+            {% set canComment = True if authUser and current_user.can('COMMENT') %}
+            {% set canMod = True if authUser and current_user.can('MODERATE') %}
+            {{ macros.comment(c, p_id=post.id, p_disabled=post.disable_comments, authUser=authUser, sameUser=sameUser, canComment = canComment, canMod = canMOd, page=True) }}
+          {% endfor %}
+        </section>
+      </div>
+
+<!--BABEL TRANSALATION TEXT TO UPDATE AFTER FETCH()-->
+      <span id="enable" hidden>{{ _('enable') }}</span>
+      <span id="disable" hidden>{{ _('disable') }}</span>
+      <span id="disabled" hidden>{{ _('Disabled') }}</span>
+
+      {{ macros.pagination(pagination, 'main.post', id=post.id) }}
+
+      <script type="module">
+        import { timestamp, setUTC, hideDropdown, lightbox, fetchPage } from '/static/js/module.js';
+        lightbox();
+        setUTC();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const textarea = document.getElementById('commentBody');
+        textarea?.addEventListener('focus', () => {
+          textarea.rows = 3;
+        });
+        textarea?.addEventListener('blur', () => {
+          textarea.rows = 2;
+        });
+
+        {% if photos and photos['link'] %}
+        const inner = document.getElementById('carouselInner');
+        const slides = inner.children;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indicators = document.querySelectorAll('#indicators button');
+
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+
+        function updateCarousel() {
+          inner.style.transform = `translateX(-${currentIndex * 100}%)`;
+          indicators.forEach((ind, i) => {
+            if (i === currentIndex) {
+              ind.classList.add('bg-white/80', 'ring');
+              ind.classList.remove('bg-gray-400/50');
+            } else {
+              ind.classList.remove('bg-white/80', 'ring');
+              ind.classList.add('bg-gray-400/50');
+            }
+          });
+        }
+
+        nextBtn?.addEventListener('click', () => {
+          currentIndex = (currentIndex + 1) % totalSlides;
+          updateCarousel();
+        });
+
+        prevBtn?.addEventListener('click', () => {
+          currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+          updateCarousel();
+        });
+
+        indicators?.forEach((ind) => {
+          ind.addEventListener('click', (e) => {
+            currentIndex = parseInt(e.target.value);
+            updateCarousel();
+          });
+        });
+
+// INITIALIZE FIRST STATE
+        updateCarousel();
+        {% endif %}
+
+        function lockBtn() {
+          Array.from(document.querySelectorAll('main button:not([id="nextBtn"],[id="prevBtn"],[id="votePost"],[name="index"],[name="showParentBtn"])')).forEach((ele) => {
+              ele.disabled = true;
+              ele.hidden = true;
+          });
+          document.querySelector('#votePost').disabled = true;
+        }
+
+        const postLocked = document.querySelector('#locked');
+        if (postLocked) lockBtn();
+
+        const main = document.querySelector('main');
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          if (["votePost", "voteComment"].includes(e.submitter.value)) {
+            const span = e.submitter.querySelector('span');
+            let count = parseInt(span.textContent);
+            fetchPage(e.target, e.submitter, true)
+              .then((data) => {
+                if (data.voted) {
+                  count += 1;
+                  span.textContent = count;
+                  e.submitter.classList.add('bg-orange-400');
+                } 
+                else {
+                  count -= 1;
+                  span.textContent = data.count;
+                  e.submitter.classList.remove('bg-orange-400');
+                }
+              });
+          }
+          else if (e.submitter.value === 'disable') {
+            const card = e.target.closest('[name="commentCard"]');
+            const body = card.querySelector('[name="commentBody"]');
+            const p = document.createElement('p');
+            p.textContent = document.getElementById('disabled').textContent;
+            fetchPage(e.target, e.submitter, true);
+            body.classList.add('italic');
+            body.textContent = '';
+            body.appendChild(p);
+            e.submitter.value = 'enable';
+            e.submitter.textContent = document.getElementById('enable').textContent;
+            e.target.closest('[name="commentMenu"]').classList.toggle('hidden');
+          }
+          else if (e.submitter.value === 'enable') {
+            const card = e.target.closest('[name="commentCard"]');
+            const body = card.querySelector('[name="commentBody"]');
+            const id = body.id;
+            fetchPage(e.target, e.submitter, true)
+              .then((newDoc) => {
+                const newBody = newDoc.querySelector(`#${id}`);
+                body.classList.remove('italic');
+                body.innerHTML = newBody.innerHTML;
+              });
+            e.submitter.value = 'disable';
+            e.submitter.textContent = document.getElementById('disable').textContent;
+            e.target.closest('[name="commentMenu"]').classList.toggle('hidden');
+          }
+          else if (e.submitter.name === 'delComment') {
+            fetchPage(e.target, e.submitter, true);
+            e.target.closest('dialog').close();
+            e.target.closest('[name="commentCard"]').remove();
+          }
+          else if (e.submitter.name === 'flag') {
+            hideDropdown(e.target);
+            fetchPage(e.target, e.submitter, true)
+              .then((data) => {
+                if (data.count) document.querySelector('#flagCount').textContent = data.count;
+              });
+          }
+          else {
+            fetchPage(e.target, e.submitter, true)
+              .then(() => {
+                window.location.reload();
+              });
+          }
+        });
+        
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const card = newDoc.querySelector('#comments').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#comments').innerHTML = card;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+                timestamp(options);
+                if (postLocked) lockBtn();
+                setUTC();
+              })
+              .catch(error => {
+                console.error(error.message);
+              });
+          }
+
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.name === 'showParentBtn') {
+              const card = eBtn.closest('[name="commentCard"]');
+              const body = card.querySelector('[name="replyBody"]');
+              const parentToggle = card.querySelector('[name="parentToggle"]');
+              const isHidden = body.classList.toggle('hidden');
+              if (isHidden) parentToggle.innerHTML = "&plus;";
+              else parentToggle.innerHTML = "&minus;";
+            }
+            else if (eBtn.name === 'replyToggleBtn') {
+              hideDropdown(eBtn);
+              const parent = eBtn.closest('[name="commentCard"]');
+              const replyToggleBtn = parent.querySelector('[name="replyToggleBtn"]');
+              const cancelReplyBtn = parent.querySelector('[name="cancelReplyBtn"]');
+              const replyDropdown = parent.querySelector('[name="replyDropdown"]');
+              const textArea = parent.querySelector('[name="body"]');
+
+              if (eBtn === replyToggleBtn) {
+                hideDropdown(eBtn);
+                replyDropdown.classList.toggle('hidden');
+                if (!replyDropdown.classList.contains('hidden')) textArea.focus();
+              }
+            }
+            else if (eBtn.name === 'cancelReplyBtn') {
+              const parent = eBtn.closest('[name="commentCard"]');
+              const replyDropdown = parent.querySelector('[name="replyDropdown"]');
+              const textArea = parent.querySelector('[name="body"]');
+              replyDropdown.classList.add('hidden');
+              textArea.value = '';
+            }
+            else if (eBtn.name === 'commentMenuBtn') {
+              hideDropdown(eBtn);
+              const parent = eBtn.closest('[name="commentTricolon"]');
+              const menu = parent.querySelector('[name="commentMenu"]');
+              menu.classList.toggle('hidden');
+            }
+            else if (eBtn.name === 'delBtn') {
+              const card = eBtn.closest('[name="commentMenu"]');
+              const delDial = card.querySelector('dialog');
+              delDial.showModal();
+            }
+            else if (eBtn.name === 'clsDial') {
+              eBtn.closest('dialog').close();
+            }
+            else if (eBtn.name === 'flagMenuBtn') {
+              hideDropdown(eBtn);
+              const flagDropdown = document.getElementById('flagdropdown');
+              flagDropdown.classList.toggle('hidden');
+            }
+          }
+        });
+      </script>
+{% endblock %}

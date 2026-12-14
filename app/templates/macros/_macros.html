@@ -1,0 +1,220 @@
+
+{% macro usernamePattern() %}^(?!.*niitii)[a-zA-Z0-9_.]*${% endmacro %}
+
+{% macro passwordPattern() %}^(?!.* )(?=.*[a-z])(?=.*[0-9])(?=.*[`~!@#$%^&*_=+;:'?,.]).{10,32}${% endmacro %}
+
+{% macro phonePattern() %}\+\d{1,4}-(?!0)\d{3}-\d{3}-\d{4}{% endmacro %}
+
+{% macro tokenPattern() %}\d{6,6}{% endmacro %}
+
+{% macro submitClass(color='') %}bg-{{color}}-600 text-sm text-white rounded-lg px-2 py-1{% endmacro %}
+
+{% macro name(user) %}
+          <span class="{{ 'text-green-600' if user.verified else 'text-blue-600' if user.confirmed else 'text-gray-600 dark:text-gray-200'}}">{{user.username}}</span>
+          <span class="text-xs" {{'hidden' if not user.can('MODERATE')}}>{{'++' if user.can('ROOT') or user.can('ADMIN') else '+' if user.can('MODERATE')}}</span>
+          <span>{{ user.banner_flag if user.banner_flag }}</span>
+          {% if user.label is not none and user.label != 'None' %}
+          <span class="rounded-full rounded-xl px-1 py-0 text-[0.6rem] text-white bg-gray-400">{{ user.label }}</span>
+          {% endif %}
+{% endmacro %}
+
+{% macro avatar(user, class, data) %}
+          <img src="{{ user.photo if user.photo is not none and user.photo != 'None' else url_for('static', filename='images/avatar.svg') }}" alt="Avatar" class="{{class}}" {{data if data}}/>
+{% endmacro %}
+
+{% macro svg(class, name, fill) %}
+          <svg xmlns="http://www.w3.org/2000/svg" fill="{{fill if fill else 'none'}}" stroke-width="" stroke="currentColor" id="{{kwargs['id']}}" class="{{class}}">
+          <use href="{{ url_for('static', filename='icons/icon.svg') }}#icon-{{name}}"></use>
+        </svg>
+{% endmacro %}
+
+{% macro comment(c, p_id=False, p_disabled=False, authUser=False, sameUser=False, canComment=False) %}
+{% set author = c.author %}
+          <div name="commentCard" class="rounded-md shadow-sm dark:shadow-black/50 p-2 mt-4" {{ 'data-direct-comment' if c.direct }}>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+<!--MUST CHECK IF GHOST FOR AVATAR-->
+                <img src="{{ author.photo if not c.ghost and author.photo is not none and author.photo != 'None' else url_for('static', filename='images/avatar.svg') }}" alt="photo" class="size-8 rounded-full object-cover" data-no-lightbox/>
+                <div class="flex flex-col gap-y-0">
+                  <div class="flex items-center gap-1 text-xs">
+                    {% if not c.ghost %}
+                    <a href="{{ url_for('main.user', username=author.username) }}" target="_blank" rel="noopener noreferrer">
+                      {{ name(author) }}
+                      {% if c.disabled and not kwargs['page'] %}
+                      <span class="rounded bg-gray-300 dark:bg-gray-700 px-0.5">{{ _('Disabled') }}</span>
+                      {% endif %}
+                      {% if sameUser %}
+                      <span class="text-blue-600">OP</span>
+                      {% endif %}
+                      {% if c.pinned %}
+                      {{ svg('size-4 inline', 'pin', 'currentColor') }}
+                      {% endif %}
+                    </a>
+                    {% endif %}
+                  </div>
+                  <time datetime="{{c.timestamp}}" class="text-xs"></time>
+                </div>
+              </div>
+            {% if authUser %}
+            <div name="commentTricolon" class="flex items-center">
+              <div class="relative inline-block ">
+                  <button type="button" name="commentMenuBtn" title="{{ _('Edit') }}" class="px-2 rounded-full" data-toggle-btn>
+                    {{ svg('size-6 inline rounded-full', 'tricolon') }}
+                  </button>
+
+<!--Dropdown Menu-->
+                  <div name="commentMenu" class="hidden absolute flex flex-col right-0 rounded-md bg-white dark:bg-black gap-y-2 p-1 z-10" data-menu>
+                  {% if kwargs['view_post'] %}
+                    <a href="{{ url_for('main.post', id=c.post_id) }}" class="group w-full text-center text-sm rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">{{ _('post') }}</a>
+                  {% endif %}
+                  {% set label = _('disable') if not c.disabled else _('enable') %}
+                  {% if kwargs['sameUser'] and kwargs['page'] %}
+                    <form action="{{ url_for('main.disable_comment', id=c.id) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <input name="inputId" type="hidden" value="{{ c.id }}">
+                      <button type="submit" name="submit" value="{{ "disable" if not c.disabled else "enable" }}" class="group text-sm rounded-md px-0.5">{{ _('%(label)s', label=label) }}</button>
+                    </form>
+                  {% endif %}
+                    <button type="button" name="delBtn" class="group text-sm text-red-600 rounded-md px-0.5">{{ _('delete') }}</button>
+                  <dialog class="m-auto rounded-lg p-6 backdrop:bg-gray-400/50 w-full max-w-sm">
+                    <form action="{{ url_for('main.del_comment', id=c.id) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <input name="inputId" type="hidden" value="{{ c.id }}">
+                      <div class="flex justify-center space-x-10">
+                        <button type="button" name="clsDial" formmethod="dialog" class="{{ submitClass('gray') }}">{{ _('Cancel') }}</button>
+                        <button type="submit" name="delComment" class="{{ submitClass('red') }}">{{ _('Delete') }}</button>
+                      </div>
+                    </form>
+                  </dialog>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+            <div class="prose prose-sm md:prose-base dark:prose-invert prose-p:mt-0.5 prose-p:mb-0 prose-p:leading-relaxed max-w-none mt-2">
+            {% if not c.disabled and c.parent_id %}
+              {% set p = c.get_parent_comment() %}
+              {% if p %}
+              <button type="button" name="showParentBtn" class="flex items-center space-x-1 text-sm font-medium text-blue-600 focus:outline-none">
+                <span name="parentToggle" class="px-1">&plus;</span>
+                {{ p.author.username if not p.ghost else _('comment') }}
+              </button>
+              <div name="replyBody" class="border-b border-gray-400 shadow-sm dark:shadow-black/50 px-2 hidden">
+                {{ p.body_html | safe if p.body_html else p.body }}
+              </div>
+              {% endif %}
+            {% endif %}
+<!--COMMENT BODY-->
+              <div id="commentBody{{c.id}}" name="commentBody" class="{{ 'mt-4' if p }}">
+                {% if (not c.disabled) or (c.disabled and not kwargs['page']) %}
+                  {{ c.body_html | safe if c.body_html else c.body }}
+                {% elif c.disabled and kwargs['page'] %}
+                  <p class="italic">{{ _('Disabled') }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if not c.direct %}
+              {% if authUser and canComment and not c.disabled and not p_disabled %}
+              <div class="flex items-center justify-end text-xs gap-x-1 px-2 mx-4">
+<!--UPVOTE BUTTON-->
+                <form action="{{ url_for('main.vote_comment', id=p_id) }}" method="post">
+                  <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                  <input name="utcOffset" type="hidden" value="">
+                  <input name="inputId" type="hidden" value="{{ c.id }}">
+                  <button type="submit" name="submit" value="voteComment" class="p-1.5 rounded-lg">
+                    {{ svg('size-4 pb-0.5 inline', 'vote') }}
+                    <span> {{ c.votes }}</span>
+                  </button>
+                </form>
+<!--REPLY TOGGLE-->
+                <button type="button" name="replyToggleBtn" class="flex items-center gap-x-1 p-1.5 rounded-lg">
+                  {{ svg('size-4 pb-0.5 inline', 'reply-comment') }}
+                  <span>{{ _('Reply') }}</span>
+                </button>
+              </div>
+              {% else %}
+              <div class="flex items-center justify-end text-xs gap-x-1 px-2 mx-4">
+                {{ svg('size-4 pb-0.5 inline', 'vote') }}
+                <span> {{ c.votes }}</span>
+              </div>
+              {% endif %}
+
+              {% if authUser and not c.disabled %}
+<!-- Collapsible Reply Dropdown-->
+              <div name="replyDropdown" class="hidden transition-all ease-in-out mt-2">
+                <form action="{{ url_for('main.reply_comment', id=p_id) }}" method="post" class="rounded-lg p-2">
+                  <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                  <input name="utcOffset" type="hidden" value="">
+                  <input name="commentId" type="hidden" value="{{ c.id }}">
+                  <input name="authorName" type="hidden" value="{{ author.username }}">
+                  <textarea name="body" rows="2" maxlength="5000" minlength="1" class="w-full border rounded-lg px-3 py-1.5 outline-none focus:border-gray-400 resize-none transition" required></textarea>
+                  <div class="flex items-center justify-between mt-2">
+                    <label title="{{ _('Anon') }}" class="inline-flex items-center ms-2 cursor-pointer select-none">
+                      <input type="checkbox" name="ghostComment" class="peer sr-only" />
+                      {{ svg('size-6 p-0.5 flex items-center justify-center rounded-sm peer-checked:bg-blue-500', 'avatar', 'currentColor') }}
+                    </label>
+                    <div class="flex justify-end gap-12 mt-2.5">
+                      <button type="button" name="cancelReplyBtn" class="{{ submitClass('gray') }}">{{ _('Cancel') }}</button>
+                      <button type="submit" name="submit" value="replyComment" class="{{ submitClass('blue') }}">{{ _('Submit') }}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              {% endif %}
+            {% endif %}
+          </div>
+{% endmacro %}
+
+{% macro pagination(pagination='', endpoint='', fragment='') %}
+<div name="pageNav" class="max-w-3xl px-6 mx-auto mt-6">
+  {% if pagination.pages > 1 %}
+  <div class="flex justify-center">
+    <nav class="flex -space-x-px text-xs" aria-label="Pagination">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center hover:bg-gray-500 ml-0 rounded-l-lg leading-tight px-2 py-2 mx-0.5">&laquo;</a>
+      {% endif %}
+
+      {% set p = pagination.page %}
+
+      {% if not p == 1 %}
+      <a href="{{ url_for(endpoint, page = 1, **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center rounded-sm leading-tight px-3 py-2 mx-0.5 hover:rounded-sm hover:bg-gray-400">{{ 1 }}</a>
+      {% endif %}
+
+    {% if pagination.has_prev %}
+      {% if p > 3 %}
+      <a href="#" aria-current="page" class="relative inline-flex items-center rounded-sm mx-0.5">&hellip;</a>
+      {% endif %}
+      {% if p > 2 %}
+      <a href="{{ url_for(endpoint, page = (p - 1), **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center rounded-sm leading-tight px-3 py-2 mx-0.5 hover:rounded-sm hover:bg-gray-400">{{ p - 1  }}</a>
+      {% endif %}
+    {% endif %}
+
+      <a href="{{ url_for(endpoint, page = p, **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center bg-gray-400 rounded-sm leading-tight px-3 py-2 mx-0.5">{{ p }}</a>
+
+    {% if pagination.has_next %}
+      {% if (p + 1) < pagination.pages %}
+      <a href="{{ url_for(endpoint, page = (p + 1), **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center rounded-sm leading-tight px-3 py-2 mx-0.5 hover:rounded-sm hover:bg-gray-400">{{ p + 1 }}</a>
+      {% endif %}
+      
+      {% if (p + 2) < pagination.pages %}
+       <a href="#" aria-current="page" class="relative inline-flex items-center rounded-sm  mx-0.5">&hellip;</a>
+      {% endif %}
+
+      {% if p < pagination.pages and not p == pagination.pages %}
+      <a href="{{ url_for(endpoint, page = pagination.pages, **kwargs) }}{{ fragment }}" name="getPage" id class="relative inline-flex items-center rounded-sm leading-tight px-3 py-2 mx-0.5 hover:rounded-sm hover:bg-gray-400">{{ pagination.pages }}</a>
+      {% endif %}
+
+      <a href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) }}{{ fragment }}" name="getPage" class="relative inline-flex items-center hover:bg-gray-500 rounded-r-lg leading-tight px-2 py-2 mx-0.5">&raquo;</a>
+    {% endif %}
+    </nav>
+  </div>
+  {% endif %}
+  <p class="flex justify-center text-muted mt-1 text-xs">
+    {{ pagination.first }} - {{ pagination.last }} of {{ pagination.total }}
+  </p>
+</div>
+{% endmacro %}

@@ -1,0 +1,308 @@
+{% import "macros/_macros.html" as macros %}
+<!doctype html>
+<html lang="en" class="h-100" data-bs-theme="auto">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ title if title else 'niitii' }}</title>
+    <link rel="author" type="text/plain" href="https://niitii.com/humans.txt">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    {% if current_user.is_authenticated %}
+      {% set authUser = True %}
+      {% set sameUser = True if current_user == user %}
+      {% set canMod = True if current_user.can("MODERATE") %}
+      {% set canAdmin = True if current_user.can("ADMIN") %}
+      {% set canRoot = True if current_user.can("ROOT") %}
+    {% else %}
+      {% set guestUser = True %}
+    {% endif %}
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <nav class="sticky top-0 z-50 w-full bg-white dark:bg-[rgb(37,37,37)] shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-12">
+          <div class="flex-shrink-0">
+            <a class="me-2 text-[rgb(37,137,37)]" href="{{ url_for('main.index') }}">niitii</a>
+          </div>
+          <search class="w-3/5 md:w-1/3 max-w-sm mx-auto">
+            <form id="search" action="{{ url_for('main.search') }}" method="get">
+              <div class="relative flex items-center w-full ps-4 h-8 bg-gray-100 dark:bg-gray-400 rounded-full focus-within:shadow-lg overflow-hidden">
+                <input type="search" id="query" name="q" {% if q %} value={{q}} {% else %} placeholder="{{ _('Search') }}" {% endif %} class="h-full w-full text-sm border-none focus:outline-none dark:[&::-webkit-search-cancel-button]:invert"/>
+                <button class="grid place-items-center h-full w-12" type="submit" value="search">
+                  {{ macros.svg('size-4', 'search') }}
+                </button>
+              </div>
+            </form>
+          </search>
+<!--Desktop navigation-->
+            {% if guestUser %}
+          <div class="md:flex space-x-2 items-center">
+            <a href="{{ url_for('auth.login') }}">{{ _('Login') }}</a>
+          </div>
+            {% else %}
+          <div class="hidden md:flex items-center space-x-2">
+            <a title="{{ _('New post') }}" href="{{ url_for('main.new_post') }}">
+              {{ macros.svg('size-6', 'new-post') }}
+            </a>
+            <a title="{{ _('Feed') }}" href="{{ url_for('main.feed') }}" class="relative">
+                {{ macros.svg('size-6', 'feed') }}
+                {% set feed_count = current_user.feed_count() %}
+                <span id="feed_count" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if feed_count else 'invisible' }}">
+                {{ feed_count }}
+                </span>
+            </a>
+            <a title="{{ _('Notification') }}" href="{{ url_for('main.notification') }}" class="relative">
+                {{ macros.svg('size-6', 'notification') }}
+                {% set notification_count = current_user.notification_count() %}
+                <span id="notificationCount" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if notification_count else 'invisible' }}">
+                {{ notification_count }}
+                </span>
+            </a>
+            <a title="{{ _('Inbox') }}" href="{{ url_for('main.inbox') }}" class="relative">
+              {{ macros.svg('size-6', 'inbox') }}
+              {% set message_count = current_user.message_count() %}
+              <span id="messageCount" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if message_count else 'invisible' }}">
+              {{ message_count }}
+              </span>
+            </a>
+            <a title="{{ _('Chatii') }}" href="{{ url_for('main.chatii') }}">
+              {{ macros.svg('size-6', 'chatii') }}
+            </a>
+            {% if user and canMod %}
+<!--Dropdown container-->
+            <div class="relative">
+              <button id="dropdownBtn" class="flex items-center transition">
+                {{ macros.svg('size-6', 'moderate') }}
+              </button>
+<!--Dropdown menu-->
+              <div id="dropdownMenu" class="hidden absolute flex justify-between left-0 mt-2 rounded-md bg-white dark:bg-black shadow-md z-50 ring-1 ring-gray-400" data-show-menu>
+                <a title="{{ _('Settings') }}" href="{{ url_for('main.edit_account_admin', username=user.username) }}" class="px-2 py-1 text-sm">
+                  {{ macros.svg('size-6', 'edit-account') }}
+                </a>
+                <a title="{{ _('Flagged') }}" href="{{ url_for('main.flagged_post') }}" class="px-2 py-1 text-sm">
+                  {{ macros.svg('size-6', 'flag') }}
+                </a>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+            {% endif %}
+
+          {% if authUser %}
+<!--Mobile menu-->
+          <div class="ms-2 md:hidden flex items-center">
+            <button id="mobileMenuBtn" class="text-3xl">
+              {{ macros.svg('size-8', 'menubar') }}
+            </button>
+          </div>
+
+<!--Profile container-->
+          <div class="ms-4 flex items-center">
+            <div class="relative inline-block text-left">
+              <button id="profileMenuBtn" type="button" class="flex items-center max-w-xs bg-gray-800 rounded-full text-sm">
+                <img src="{{ current_user.photo if current_user.photo is not none and current_user.photo != 'None' else url_for('static', filename='images/avatar.svg')}}" data-nav-img class="size-6 rounded-full">
+              </button>
+
+<!--Profile menu-->
+              <div id="profileMenu" tabindex="-1" class="hidden absolute right-0 z-10 mt-2 origin-top-right rounded-md bg-white dark:bg-black dark:bg-shadow-lg ring-1 ring-gray-400" data-show-menu=>
+                <div>
+                  <a href="{{ url_for('main.user', username=current_user.username) }}" class="block px-4 py-2 text-md rounded-md" tabindex="-1">{{ current_user.username }}</a>
+                  <a href="{{ url_for('main.edit_account') }}" class="px-4 py-2 text-md rounded-md" tabindex="-1">{{ _('Settings') }}</a>
+                </div>
+
+                <div class="border-t border-gray-400 py-1">
+                  <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-md text-red-600 rounded-md" tabindex="-1">{{ _('Logout') }}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+<!--Mobile menu content-->
+      <div id="mobileMenu" class="hidden md:hidden px-2 pt-2 space-x-2 text-center ring-1 ring-black" data-show-menu>
+        {% if guestUser %}
+        <a href="{{ url_for('auth.login') }}" class="inline-block px-3 py-0 rounded-md font-medium">{{ _('Login') }}</a>
+        {% else %}
+        <a href="{{ url_for('main.new_post') }}" class="inline-block px-1 rounded-md font-medium">
+          {{ macros.svg('size-6', 'new-post') }}
+        </a>
+        <a href="{{ url_for('main.feed') }}" class="inline-block px-1 rounded-md font-medium relative">
+          {{ macros.svg('size-6', 'feed') }}
+          {% set feed_count = current_user.feed_count() %}
+          <span id="feed_count" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if feed_count else 'invisible' }}">
+          {{ feed_count }}
+          </span>
+        </a>
+        <a href="{{ url_for('main.notification') }}" class="inline-block px-1 rounded-md font-medium relative">
+          {{ macros.svg('size-6', 'notification') }}
+          {% set notification_count = current_user.notification_count() %}
+          <span id="notificationCount" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if notification_count else 'invisible' }}">
+          {{ notification_count }}
+          </span>
+        </a>
+        <a href="{{ url_for('main.inbox') }}" class="inline-block px-1 rounded-md font-medium relative">
+          {{ macros.svg('size-6', 'inbox') }}
+          {% set message_count = current_user.message_count() %}
+          <span id="messageCount" class="text-[.5rem] px-1 rounded-full text-white bg-red-500 absolute top-0 end-0 {{ 'visible' if message_count else 'invisible' }}">
+          {{ message_count }}
+          </span>
+        </a>
+        <a href="{{ url_for('main.chatii') }}" class="inline-block px-1 font-medium">
+          {{ macros.svg('size-6', 'chatii') }}
+        </a>
+
+<!--Mobile inline dropdown-->
+        {% if user and canMod %}
+        <div class="flex justify-center pb-2 space-x-2">
+          <a href="{{ url_for('main.edit_account_admin', username=user.username) }}" class="px-1 rounded-md text-sm font-medium">
+            {{ macros.svg('size-6', 'edit-account') }}
+          </a>
+          <a href="{{ url_for('main.flagged_post') }}" class="px-1 rounded-md text-sm font-medium">
+            {{ macros.svg('size-6', 'flag') }}
+          </a>
+        </div>
+        {% endif %}
+      {% endif %}
+      </div>
+    </nav>
+
+    <main class="container mx-auto p-4">
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+      <div class="bg-red-100 border border-red-400 text-red-700 px-3 py-2 mb-4 rounded w-fit mx-auto" >{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-10 px-4">
+      <div class="max-w-7xl mx-auto border-t border-gray-300 space-y-4 py-6">
+        <div class="sm:flex sm:items-center sm:justify-between">
+          <div>
+            <a href="{{ url_for('main.index') }}" class="me-2 text-3xl text-[rgb(37,137,37)]">niitii</a>
+          </div>
+          <div class="mt-8 flex justify-start sm:mt-0 sm:justify-end">
+            <q>{{ _('How it is today is how it was yesterday, so the wisdom of yesterday stands today.') }}</q>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-gray-800">
+          <div>
+            <ul class="mt-4 space-y-2 text-sm">
+              <li>
+                <a href="{{ url_for('main.about') }}">{{ _('About') }}</a>
+              </li>
+              <li>
+                <a href="{{ url_for('main.contact') }}">{{ _('Contact') }}</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <ul class="mt-4 space-y-2 text-sm">
+              <li>
+                <a href="https://github.com/niitii-co/niitii">{{ _('Code') }}</a>
+              </li>
+              <li>
+                <a href="{{ url_for('main.promote') }}">{{ _('Promote') }}</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <ul class="mt-4 space-y-2 text-sm">
+              <li>
+                <a href="{{ url_for('main.wisdom') }}">{{ _('Wisdom') }}</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <span class="text-xs">&copy; 2024 niitii</span>
+      </div>
+    </footer>
+
+    <script async>
+        function setNotificationCount(n) {
+          const count = document.getElementById('notificationCount');
+          if (n !== '0' && count.innerText !== n) {
+            count.innerText = n;
+            count.classList.remove("invisible");
+          }
+        }
+
+        function setMessageCount(n) {
+          const count = document.getElementById('messageCount');
+          if (n !== '0' && count.innerText !== n) {
+            count.innerText = n;
+            count.classList.remove("invisible");
+          }
+        }
+
+        {% if authUser %} initNotifications(); {% endif %}
+
+        {% if authUser %}
+// AUTHENTICATED USER
+        function initNotifications() {
+          let since = 0;
+          setInterval(async function() {
+            const response = await fetch('{{ url_for('main.get_notification') }}?since=' + since);
+            const notifications = await response.json();
+            for (let i = 0; i < notifications.length; i++) {
+              switch (notifications[i].name) {
+                case 'notification_count':
+                    setNotificationCount(notifications[i].data);
+                    break;
+                case 'message_count':
+                    setMessageCount(notifications[i].data);
+                    break;
+                default:
+                    break;
+              }
+              since = notifications[i].timestamp;
+            }
+          }, 60000);
+        }
+
+        const nav = document.querySelector('nav');
+        nav.addEventListener('click', (e) => {
+          const eBtn = e.target.closest('button');
+
+          if (eBtn) {
+            if (eBtn.id === "profileMenuBtn") {
+              const profMenu = document.getElementById('profileMenu');
+              profMenu.classList.toggle('hidden');
+            }
+            if (eBtn.id === "dropdownBtn") {
+              const dropdownMenu = document.getElementById('dropdownMenu');
+              dropdownMenu.classList.toggle('hidden');
+            }
+            if (eBtn.id === "mobileMenuBtn") {
+              const mobileMenu = document.getElementById('mobileMenu');
+              mobileMenu.classList.toggle('hidden');
+            }
+          }
+          else {
+            Array.from(document.querySelectorAll('[data-show-menu]')).forEach((el) => {
+              if (!el.classList.contains('hidden')) el.classList.add('hidden');
+            });
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            Array.from(document.querySelectorAll('[data-show-menu]')).forEach((el) => {
+              if (!el.classList.contains('hidden')) el.classList.add('hidden');
+            });
+          }
+        });
+      {% endif %}
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+        <h1 class="text-3xl font-semibold tracking-tight">{{ _('Tag') }}</h1>
+        <section id="posts" class="mt-4">
+          {% for post in posts %}
+            {% with footer = True %}
+              {% include '_post.html' %}
+            {% endwith %}
+          {% endfor %}
+        </section>
+      </div>
+
+      {{ macros.pagination(pagination, 'main.view_tag', name=name) }}
+
+      <script type="module">
+        import { timestamp, updateSlide, fetchPage } from '/static/js/module.js';
+
+        const options = {
+            timeStyle: 'short',
+            dateStyle: 'short',
+            hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const posts = newDoc.querySelector('#posts').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#posts').innerHTML = posts;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+                timestamp(options);
+              })
+            .catch(error => {
+              console.error(error.message);
+            });
+          }
+
+          const eBtn = e.target.closest('button');
+          if (["prevSlide", "nextSlide"].includes(eBtn.name)) updateSlide(eBtn);
+        });
+      </script>
+{% endblock %}

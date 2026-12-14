@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+          <h1 class="text-xl font-semibold">{{ _('Inbox') }}</h1>
+          <div class="h-[70svh] overflow-y-auto flex-1">
+            <ul class="divide-y divide-gray-400">
+              {% for m in messages %}
+              {% set converser = m.recipient if m.sender == current_user else m.sender %}
+              <li class="p-4 hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer transition">
+                <a href="{{ url_for('main.message', username=converser.username) }}">
+                <div class="flex items-center space-x-3">
+                  <img src="{{ converser.photo if converser.photo is not none and converser.photo != 'None' else url_for('static', filename='images/avatar.png') }}" alt="Avatar" class="size-10 rounded-full object-cover">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-baseline">
+                      <p class="text-xs font-medium truncate">{{ converser.username }}</p>
+                      <time datetime="{{m.timestamp}}" class="text-xs text-gray-400"></time>
+                    </div>
+                    <div class="flex justify-between items-baseline">
+                      <p class="text-sm truncate py-2">{{  m.decrypt(m.body) | truncate(128) }}</p>
+                      {% if not m.read_timestamp and not current_user == m.sender %}
+                      <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+                </a>
+              </li>
+              {% endfor %}
+            <ul>
+          </div>
+
+      <script type="module">
+        import { timestamp } from '/static/js/module.js';
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+      </script>
+{% endblock %}

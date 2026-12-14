@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl min-h-[50svh] mx-auto">
+        <h1 class="text-3xl font-semibold mb-4 tracking-tight">{{ _('Following') }}</h1>
+        <section id="follows">
+        {% for user in users %}
+          <ul class="divide-y divide-gray-400 p-2 rounded-sm shadow-sm dark:shadow-black/50">
+            <li class="py-3 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                {{ macros.avatar(user, 'size-10 rounded-full object-cover', 'data-no-lightbox') }}
+                <div>
+                  <a href="{{ url_for('main.user', username=user.username) }}" target="_blank" rel="noopener noreferrer">
+                    <div class="font-semibold">
+                    {{ macros.name(user) }}
+                    </div>
+                  </a>
+                  <div class="text-sm">
+                    {{ _('%(count)s followers', count=user.followers_count()) }}, {{ _('%(count)s following', count=user.following_count()) }}
+                  </div>
+                </div>
+              </div>
+              {% if authUser and not sameUser %}
+                {% if not current_user.is_following(user.username) %}
+                  <form action="{{ url_for('main.follow', username=user.username) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <button type="submit" name="submit" value="follow" class="px-2 py-1 text-white bg-blue-600 font-medium text-sm rounded-xl" >{{ _('follow') }}</button>
+                  </form>
+                {% else %}
+                  <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <button type="submit" name="submit" value="unfollow" class="px-2 py-1 text-white bg-blue-600 font-medium text-sm rounded-xl" >{{ _('unfollow') }}</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </li>
+          </ul>
+        {% endfor %}
+        </section>
+      </div>
+
+      {{ macros.pagination(pagination, 'main.following', username=user.username) }}
+
+      <script type="module">
+        import { setUTC, fetchPage } from '/static/js/module.js';
+        setUTC();
+
+        const main = document.querySelector('main');
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const cards = newDoc.querySelector('#follows').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#follows').innerHTML = cards;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+              })
+              .catch(error => {
+                console.error(error.message);
+              });
+          }
+        });
+
+        {% if authUser %}
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          fetchPage(e.target, e.submitter, true);
+          if (e.submitter.value === 'follow') {
+            e.submitter.textContent = 'unfollow';
+            e.submitter.value = 'unfollow';
+            e.target.action = e.target.action.replace("follow","unfollow");
+          }
+          else if (e.submitter.value === 'unfollow') {
+            e.submitter.textContent = 'follow';
+            e.submitter.value = 'follow';
+            e.target.action = e.target.action.replace("unfollow","follow");
+          }
+        });
+        {% endif %}
+      </script>
+{% endblock %}

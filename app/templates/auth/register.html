@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-md mx-auto">
+        <h1 class="text-center text-3xl/9 font-semibold">
+          {{ _('Register') }}
+        </h1>
+        {% set class = "block w-full border border-gray-400 rounded-md px-4 py-2 mt-1" %}
+        <form action="#" method="post" class="px-6 my-6 space-y-4">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+<!--TIME VALIDATION-->
+          <input name="startTime" type="hidden" value="{{ start_time }}">
+<!--HUMAN VALIDATION CHECK-->
+          <div hidden>
+            <label for="displayName">{{ _('Name') }}</label>
+            <input type="text" name="name" id="displayName" maxlength="64" minlength="1" pattern="" class="{{class}}">
+          </div>
+          <div>
+            <label for="username">{{ _('Username') }}</label>
+            <input type="text" name="username" id="username" maxlength="64" minlength="1" autocomplete="off" pattern="{{ macros.usernamePattern() }}" class="{{class}}" autofocus required/>
+          </div>
+          <div>
+            <label for="email">{{ _('Email') }}</label>
+            <input id="email" maxlength="320" minlength="1" name="email" type="email" autocomplete="off" required class="{{class}}"/>
+          </div>
+          <div>
+            <label for="password">{{ _('Password') }}</label>
+            <input type="password" name="password" id="password" maxlength="32" minlength="10" autocomplete="off" pattern="{{ macros.passwordPattern() }}" class="{{class}}" required/>
+          </div>
+          <div>
+            <label for="password2">{{ _('Confirm password') }}</label>
+            <input type="password" name="password2" id="password2" maxlength="32" minlength="10" autocomplete="off" pattern="{{ macros.passwordPattern() }}" class="{{class}}" required/>
+          </div>
+          <button type="submit" name="submit" value="register" class="w-full text-lg text-white bg-blue-600 py-2 rounded-md mt-6">{{ _('Register') }}</button>
+        </form>
+      </div>
+
+      <script type="module">
+        document.addEventListener('submit', (e) => {
+          const form = e.target;
+          if (form.password.value !== form.password2.value) {
+            e.preventDefault();
+            form.password2.setCustomValidity(`${document.getElementById('validate').textContent}`);
+          }
+        });
+    </script>
+{% endblock %}

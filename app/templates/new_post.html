@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto rounded-xl">
+        <h1 class="text-3xl font-semibold tracking-tight">{{ _('New Post') }}</h1>
+        {% set labelClass = "block text-sm font-medium text-gray-600 dark:text-gray-300" %}
+        <form action="#" method="POST" enctype="multipart/form-data" class="space-y-4 mt-4">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <input name="utcOffset" type="hidden" value="">
+          <div>
+            <label for="title" class="{{labelClass}}">{{ _('Title') }}</label>
+            <input type="text" id="title" name="title" maxlength="300" minlength="1" class="block w-full rounded-lg border border-gray-400 outline-none px-3 py-1.5 mt-1 sm:text-sm" required>
+          </div>
+
+          <div>
+            <label for="body" class="{{labelClass}}">{{ _('Body') }}</label>
+            <textarea id="body" name="body" maxlength="20000" minlength="1" rows="20" class="block w-full rounded-lg border border-gray-400 outline-none px-3 py-1.5 mt-1 sm:text-sm" required></textarea>
+          </div>
+
+          <div>
+            <span class="{{labelClass}}">{{ _('Link photo') }}</span>
+            <div id="linksContainer" class="space-y-2 mt-1">
+              <div name="linkDiv" class="flex items-center space-x-2">
+                <input type="text" name="addPhotos" class="flex-1 border border-gray-400 text-sm rounded-lg outline-none px-3 py-1.5" />
+                <button type="button" name="addBtn" class="rounded-lg shadow-sm dark:shadow-black/50 p-2">&plus;</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="tags" class="{{labelClass}}">{{ _('Tags') }}</label>
+              <input type="text" name="tags" id="tags" class="block w-full rounded-lg border border-gray-400 outline-none px-3 py-1.5 mt-1 sm:text-sm">
+          </div>
+
+          <div>
+            <label for="viewer" class="{{labelClass}}">{{ _('Viewer') }}</label>
+            <select type="text" name="viewer" id="viewer" class="w-full border border-gray-400 rounded-lg outline-none dark:bg-gray-900 px-3 py-1.5 mt-1">
+              <option selected value="1">PUBLIC</option>
+              <option value="2">USER</option>
+              <option value="4">FOLLOWER</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="flex items-center">
+              <input type="checkbox" name="disableComments" class="appearance-none w-9 focus:outline-none checked:bg-blue-500 h-5 bg-gray-400 rounded-full before:inline-block before:rounded-full before:bg-white before:h-4 before:w-4 checked:before:translate-x-full shadow-inner before:ml-0.5"/>
+              <span class="ml-3 text-sm font-medium">{{ _('Disable comments') }}</span>
+            </label>
+          </div>
+
+          <div>
+            <label class="flex items-center">
+              <input type="checkbox" name="nsfw" class="appearance-none w-9 focus:outline-none checked:bg-blue-500 h-5 bg-gray-400 rounded-full before:inline-block before:rounded-full before:bg-white before:h-4 before:w-4 checked:before:translate-x-full shadow-inner before:ml-0.5"/>
+              <span class="ml-3 text-sm font-medium">{{ _('NSFW') }}</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="photo" class="cursor-pointer">
+              <input type="file" id="photo" name="photo" accept="image/*, .jpg, .jpeg, .png, .gif" class="hidden" multiple/>
+              {{ macros.svg('size-6 inline', 'upload') }}
+            </label>
+          </div>
+
+
+          <div class="flex justify-end">
+            <button type="submit" class="{{ macros.submitClass('blue') }}">{{ _('Submit') }}</button>
+          </div>
+        </form>
+      </div>
+
+      <script type="module">
+        import { maxFileSize, setUTC } from '/static/js/module.js';
+        setUTC()
+
+        document.getElementById('fileInput')?.addEventListener('change', (e) => {
+          let files = Array.from(e.target.files);
+          for (let i = 0; i < files.length; i++) {
+            if (files[i].size > (maxFileSize)) {
+              const size = Math.floor(files[i].size / (1024 * 1024));
+              alert(`LIMIT 10MB \n${files[i].name} - ${size}MB`);
+            }
+          }
+        });
+
+        const linksContainer = document.querySelector('#linksContainer');
+        let linkCount = 1;
+        linksContainer.addEventListener('click', (e) => {
+          const eBtn = e.target.closest('button');
+          if (eBtn.name == 'addBtn') {
+            const cloned = linksContainer.children[0].cloneNode(true);
+            const clonedBtn = cloned.querySelector('button');
+            clonedBtn.name = "subBtn";
+            clonedBtn.innerHTML = "&minus;";
+            cloned.querySelector('input').value = "";
+
+            if (linkCount < 5) {
+              linksContainer.appendChild(cloned);
+              linkCount++;
+            }
+          }
+          else if (eBtn.name == 'subBtn') {
+            e.target.closest('div').remove();
+            linkCount--;
+          }
+        });
+
+        document.addEventListener('submit', (e) => {
+          let dt = new DataTransfer();
+          let files = e.target.photo.files;
+
+          if (files.length > 0) {
+            for (let i = 0; i < files.length && i < 5; i++) {
+              if (files[i].size < maxFileSize) dt.items.add(files[i]);
+            }
+            e.target.photo.files = dt.files;
+          }
+        });
+      </script>
+{% endblock %}

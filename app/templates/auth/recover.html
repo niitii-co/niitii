@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+      <div class="min-h-[50svh] max-w-md mx-auto flex flex-col items-center justify-center">
+        <h1 class="text-center text-3xl/9 font-semibold">
+          {{ _('Recover Login') }}
+        </h1>
+        <form action="#" method="POST" class="mt-8 w-4/5">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <label for="requestPwd">{{ _('Email') }}</label>
+          <input type="email" name="email" id="requestPwd" autocomplete="email" class="w-full border border-gray-400 rounded-md px-3 py-1.5 sm:text-sm/6 mt-1" autofocus required>
+          <div class="flex items-center space-x-4 mt-4">
+            <label class="inline-flex items-center">
+              <input type="radio" name="recover" value="password" class="h-4 w-4" checked>
+              <span class="ms-2">{{ _('Request password') }}</span>
+            </label>
+
+            <label class="inline-flex items-center">
+              <input type="radio" name="recover" value="token" class="h-4 w-4" >
+              <span class="ms-2">{{ _('Request token') }}</span>
+            </label>
+          </div>
+          <button type="submit" class="w-full rounded-md bg-blue-600 px-3 py-1.5 text-sm/6 text-white mt-12">{{ _('Submit') }}</button>
+        </form>
+      </div>
+{% endblock %}

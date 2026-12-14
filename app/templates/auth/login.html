@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-md mx-auto">
+        <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+          <h1 class="text-center text-3xl/9 font-semibold">{{ _('Login') }}</h1>
+        </div>
+        <form action="#" method="POST" class="px-6 my-8 space-y-4">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <input name="utcOffset" type="hidden" value="">
+          <input name="language" type="hidden" value="">
+<!--TIME VALIDATION-->
+          <input name="startTime" type="hidden" value="{{ start_time }}">
+<!--HUMAN VALIDATION CHECK-->
+          {% set class = "block w-full border border-gray-400 rounded-md px-3 py-1.5 sm:text-sm/6 mt-1" %}
+          <div hidden>
+            <label for="displayName">Name</label>
+            <input type="text" name="name" id="displayName" maxlength="64" minlength="1" pattern="" class="{{ class }}">
+          </div>
+          <div>
+            <label for="username">{{ _('Username') }}</label>
+            <input type="text" id="username" name="username" maxlength="64" minlength="1" autocomplete="username" pattern="{{ macros.usernamePattern() }}" class="{{ class }}" autofocus required/>
+            </div>
+          <div>
+            <label for="password">{{ _('Password') }}</label>
+            <input type="password" id="password" name="password" autocomplete="off" pattern="{{ macros.passwordPattern() }}" class="{{ class }}" required/>
+          </div>
+          <div>
+            <label for="mfa">{{ _('MFA Token') }}</label>
+            <input type="text" name="mfaToken" id="mfaToken" maxlength="6" minlength="6" autocomplete="off" pattern="{{ macros.tokenPattern() }}" class="{{ class }}"/>
+          </div>
+          <div>
+            <label for="remember">
+              <input type="checkbox" id="remember" name="remember">
+              <span class="text-sm">{{ _('Remember me') }}</span>
+            </label>
+          </div>
+
+          <div>
+            <button type="submit" class="w-full flex justify-center text-white rounded-md bg-blue-600 px-3 py-1.5 text-sm/6 font-semibold">{{ _('Sign in') }}</button>
+          </div>
+        </form>
+
+        <div class="mt-8 text-lg text-center">
+          <a href="{{ url_for('auth.recover_login') }}" class="font-semibold text-blue-400">{{ _('Reset password - MFA token') }}</a>
+        </div>
+        <div class="mt-2 text-lg text-center">
+          <a href="{{ url_for('auth.register') }}" class="font-semibold text-blue-400">{{ _('Register') }}</a>
+        </div>
+      </div>
+
+      <script type="module">
+        import { setUTC } from '/static/js/module.js';
+        setUTC();
+      </script>
+{% endblock %}

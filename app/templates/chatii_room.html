@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+        <div class="px-6 pb-2 border-b border-gray-400 flex items-center justify-between">
+          <span class="text-xl px-2 rounded-md" data-members></span>
+          <span class="text-2xl">{{ code }}</span>
+          <button type="button" id="inviteBtn" class="btn btn-sm border border-0">
+            {{ macros.svg('size-4 lg:size-6 inline', 'invite') }}
+          </button>
+        </div>
+
+        <div name="container" class="min-h-[70svh] overflow-y-auto scroll-smooth flex-1 p-4 space-y-4">
+        </div>
+
+        <form action="" method="post" enctype="multipart/form-data" class="p-2 bg-neutral-100/50 dark:bg-neutral-700/50 flex items-center rounded-md space-x-2">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <input name="utcOffset" type="hidden" value="">
+          <label for="photo">
+<!--Hidden Native File Input -->
+            <input type="file" name="photo" id="photo" class="hidden" aria-label="Upload file" accept="image/*, .jpg, .jpeg, .png, .gif">
+            {{ macros.svg('size-4 lg:size-6 inline', 'upload') }}
+          </label>
+          <textarea id="message" maxlength="5000" minlength="1" name="body" rows="2" class="flex-1 border border-gray-400 rounded-sm px-4 py-2 text-sm outline-none" required></textarea>
+          <button type="submit" name="submit" value="message" class="{{ macros.submitClass('blue') }}">{{ _('Send') }}</button>
+        </form>
+      </div>
+
+<!--JS content-->
+      <dialog id="inviteDial" class="m-auto rounded-lg p-6 backdrop:bg-gray-400/50 w-full max-w-sm">
+        <form action="{{ url_for('main.invite_chat') }}" id="inviteChat" method="post">
+          <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <input name="utcOffset" type="hidden" value="">
+          <input name="code" type="hidden" value="{{code}}">
+          <div class="flex flex-col items-center justify-end">
+            <label for="body" class="block text-lg font-bold text-sm text-gray-600 dark:text-gray-300">{{ _('Invite') }}</label>
+            <input type="text" id="body" name="body" maxlength="32" minlength="1" autocomplete="off" class="block w-full px-3.5 py-2 border border-gray-400 rounded-lg mt-1 outline-none" autofocus required>
+          </div>
+          
+          <div class="flex justify-center space-x-10 mt-4">
+            <button type="button" id="clsDial" formmethod="dialog" class="{{ macros.submitClass('gray') }}">{{ _('Cancel') }}</button>
+                  <button type="submit" name="submit" value="inviteChat" class="{{ macros.submitClass('blue') }}">{{ _('Submit') }}</button>
+          </div>
+        </form>
+      </dialog>
+
+      <img id="img" class="rounded-lg object-cover" src="" hidden>
+
+      <div id="myCard" name="myCard" hidden>
+        <div class="flex gap-3 justify-end max-w-lg ms-auto">
+          <div>
+            <div class="bg-blue-500 text-white px-1.5 py-2 rounded-2xl rounded-br-none">
+              <p name="msgBody" class="whitespace-pre-wrap"></p>
+            </div>
+            <div class="flex mt-1 text-xs">
+              <time datetime="" class="text-slate-400"></time>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="card" name="card" data-card-temp hidden>
+        <div class="flex justify-start gap-3 max-w-lg me-auto">
+          <div>
+            <a class="text-xs" href="" target="_blank" rel="noopener noreferrer"></a>
+            <div class="px-1.5 py-2 rounded-2xl rounded-bl-none shadow-sm dark:shadow-black/50">
+              <p name="msgBody" class="whitespace-pre-wrap"></p>
+            </div>
+            <div class="flex items-center mt-1 text-xs">
+              <time datetime="" class="only:ms-auto last:ms-auto text-slate-400 text-start"></time>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"
+        integrity="sha512-q/dWJ3kcmjBLU4Qc47E4A9kTB4m3wuTY7vkFJDTZKjTs8jhyGQnaUrxa0Ytd0ssMZhbNua9hE+E7Qv1j+DyZwA=="
+        crossorigin="anonymous">
+      </script>
+
+      <script type="module">
+        import { showTime, setUTC, lightbox, fetchPage } from '/static/js/module.js';
+        setUTC();
+
+        let socket = io();
+//LISTEN FOR 'MESSAGE' EVENT FROM APP SERVER
+        socket.on("message", (data) => {
+          showMessage(data.name, data.body, data.img, data.time, data.members);
+        });
+
+        const options = {
+          timeStyle: "short",
+          hour12: false,
+        };
+
+        const currentName = {{current_user.username | tojson}};
+        const container = document.querySelector('[name="container"]');
+        const userCount = document.querySelector('[data-members]');
+        let n;
+        let newCard;
+        let newTime;
+
+        function showMessage (name, body, image, time, members) {
+          if (currentName === name) newCard = document.querySelector('#myCard').cloneNode(true);
+          else newCard = document.querySelector('#card').cloneNode(true);
+
+          newCard.hidden = false;
+          newCard.removeAttribute('id');
+
+          const a = newCard.querySelector('a');
+          if (a) {
+            a.href = `${window.location.origin}/${name}`;
+            a.textContent = name;
+          }
+
+          const p = newCard.querySelector('[name="msgBody"]');
+          p.textContent = body;
+
+          if (image && image !== 'None') {
+            const img = document.querySelector('#img').cloneNode();
+            img.src = image;
+            img.hidden = false;
+            p.insertAdjacentElement('beforebegin', img);
+          }
+
+          newTime = newCard.querySelector('time');
+          newTime.dateTime = new Date(time);
+          newTime.textContent = showTime(time, options, false);
+
+          if (members) {
+            n = userCount.textContent? parseInt(userCount.textContent, 10) : 0;
+            n < members? userCount.classList.add('bg-blue-500') : userCount.classList.remove('bg-blue-500');
+            userCount.textContent = members;
+          }
+          container.append(newCard);
+        }
+
+        function sendForm(target, submitter) {
+          const postForm = new FormData(target);
+          postForm.append('submit', submitter.value);
+          const url = target.action;
+
+          fetch(url, {
+            method: 'POST',
+            body: postForm,
+          });
+        }
+
+        const main = document.querySelector('main');
+        main.addEventListener('submit', (e) => {
+          if (e.submitter.value !== 'search') {
+              e.preventDefault();
+              
+              if (e.submitter.value === 'message') {
+                const msg = e.target.message.value
+                const file = e.target.photo.files[0];
+                const photo = document.getElementById("photo").files[0];
+                const reader = new FileReader();
+
+                if (msg == "" && typeof file == 'undefined') return;
+
+                reader.addEventListener('load', () => {
+                    socket.emit('message', {body: msg, img: reader.result});
+                    e.target.reset();
+                  },
+                  false,
+                );
+
+                if (file) {
+                  reader.readAsDataURL(file);
+                }
+                else {
+                  socket.emit('message', {body: msg, img: null});
+                  e.target.reset();
+                }
+// DISABLE SUBMIT BUTTON FOR 5 SECS
+                e.submitter.disabled = true;
+                setTimeout(function() {
+                    e.submitter.disabled = false;
+                }, 5000);
+              }
+              if (e.target.id == 'inviteChat') {
+                sendForm(e.target, e.submitter);
+                inviteDial.querySelector('form').reset();
+                inviteDial.close();
+              }
+          }
+        });
+
+        main.addEventListener('click', (e) => {
+          const eBtn = e.target.closest('button');
+          if (eBtn.id === 'inviteBtn') {
+            const card = eBtn.closest('[name="commentMenu"]');
+            const dialog = document.querySelector('#inviteDial');
+            dialog.showModal();
+          }
+          else if (eBtn.id === 'clsDial') {
+            eBtn.closest('dialog').close();
+          }
+        });
+        container.scrollTop = container.scrollHeight;
+
+        {% for msg in messages %}
+        showMessage({{ msg.name | tojson }}, {{ msg.body | tojson }}, {{ msg.img | tojson }},  {{msg.time | tojson}});
+        {% endfor %}
+
+        lightbox();
+      </script>
+{% endblock %}

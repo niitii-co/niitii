@@ -1,0 +1,712 @@
+# French translations for PROJECT.
+# Copyright (C) 2024 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2024.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-10 22:12-0500\n"
+"PO-Revision-Date: 2024-12-01 20:16-0500\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: app/__init__.py:24
+msgid "login to access"
+msgstr "connectez-vous pour accéder"
+
+#: app/auth/email.py:8
+msgid "[niitii] Reset Your Password"
+msgstr "[niitii] Réinitialiser votre mot de passe"
+
+#: app/auth/email.py:16
+msgid "[niitii] New Password"
+msgstr "[niitii] Nouveau mot de passe"
+
+#: app/auth/email.py:25
+msgid "[niitii] Confirm Account"
+msgstr "[niitii] Confirmer le compte"
+
+#: app/auth/email.py:34
+msgid "[niitii] Confirm Email"
+msgstr "[niitii] Confirmez votre email"
+
+#: app/auth/email.py:43
+msgid "[niitii] Admin Token"
+msgstr "[niitii] Jeton d'administrateur"
+
+#: app/auth/routes.py:29
+msgid "Account disabled"
+msgstr "Compte désactivé"
+
+#: app/auth/routes.py:33
+msgid "Invalid token"
+msgstr "Jeton invalide"
+
+#: app/auth/routes.py:50
+msgid "Sign In"
+msgstr "Se connecter"
+
+#: app/auth/routes.py:72
+msgid "Username exist"
+msgstr "Ce nom d'utilisateur existe"
+
+#: app/auth/routes.py:77 app/auth/routes.py:228
+msgid "Email exist"
+msgstr "l'e-mail existe"
+
+#: app/auth/routes.py:80
+msgid "Passwords must match"
+msgstr "Les mots de passe doivent correspondre"
+
+#: app/auth/routes.py:92 app/templates/auth/login.html:49
+#: app/templates/auth/register.html:7 app/templates/auth/register.html:35
+msgid "Register"
+msgstr "Registre"
+
+#: app/auth/routes.py:146
+msgid "My Page"
+msgstr "Ma page"
+
+#: app/auth/routes.py:220
+msgid "Recover Account"
+msgstr "Récupérer le compte"
+
+#: app/auth/routes.py:243 app/templates/edit_account.html:142
+#: app/templates/edit_account_admin.html:172
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#: app/auth/routes.py:275
+msgid "Reset Password"
+msgstr "Réinitialiser le mot de passe"
+
+#: app/main/routes.py:46
+msgid "Index"
+msgstr "Indice"
+
+#: app/main/routes.py:59 app/templates/base.html:32 app/templates/search.html:6
+msgid "Search"
+msgstr "Recherche"
+
+#: app/main/routes.py:70 app/templates/base.html:49 app/templates/feed.html:6
+msgid "Feed"
+msgstr "Alimentation"
+
+#: app/main/routes.py:120 app/templates/new_post.html:6
+msgid "New Post"
+msgstr "Nouvelle publication"
+
+#: app/main/routes.py:374
+msgid "Edit Post"
+msgstr "Modifier le message"
+
+#: app/main/routes.py:398
+msgid "Direct Comment"
+msgstr "Commentaire direct"
+
+#: app/main/routes.py:408
+msgid "My Comment"
+msgstr "Mon commentaire"
+
+#: app/main/routes.py:420
+msgid "User Comment"
+msgstr "Commentaires des utilisateurs"
+
+#: app/main/routes.py:468 app/templates/tag.html:6
+msgid "Tag"
+msgstr "Étiqueter"
+
+#: app/main/routes.py:478 app/templates/base.html:84
+msgid "Flagged"
+msgstr "Signalé"
+
+#: app/main/routes.py:491
+msgid "User"
+msgstr "Utilisateur"
+
+#: app/main/routes.py:560
+msgid "Follower"
+msgstr "Suiveur"
+
+#: app/main/routes.py:571 app/templates/following.html:6
+#: app/templates/user.html:101
+msgid "Following"
+msgstr "Suivant"
+
+#: app/main/routes.py:600 app/templates/base.html:56
+msgid "Notification"
+msgstr "Notification"
+
+#: app/main/routes.py:652
+msgid "Edit account"
+msgstr "Modifier le compte"
+
+#: app/main/routes.py:689
+msgid "Edit account admin"
+msgstr "Modifier le compte administrateur"
+
+#: app/main/routes.py:719 app/templates/base.html:63 app/templates/inbox.html:5
+msgid "Inbox"
+msgstr "Boîte de réception"
+
+#: app/main/routes.py:738 app/templates/user.html:37
+msgid "Message"
+msgstr "Message"
+
+#: app/main/routes.py:813
+#, python-format
+msgid "invited %(username)s"
+msgstr "invitée %(username)s"
+
+#: app/main/routes.py:816
+#, python-format
+msgid "%(username)s - not found"
+msgstr "%(username)s non trouvé"
+
+#: app/main/routes.py:837 app/main/routes.py:839 app/main/routes.py:851
+#: app/templates/base.html:70
+msgid "Chatii"
+msgstr "Chatii"
+
+#: app/main/routes.py:837
+msgid "Enter name"
+msgstr "Entrez le nom"
+
+#: app/main/routes.py:839
+msgid "Enter code"
+msgstr "Entrer le code"
+
+#: app/main/routes.py:845
+msgid "not found"
+msgstr "Non trouvé"
+
+#: app/main/routes.py:863
+msgid "Chat Room"
+msgstr "Salle de discussion"
+
+#: app/main/routes.py:933 app/templates/base.html:200
+msgid "About"
+msgstr "À propos"
+
+#: app/main/routes.py:938 app/templates/base.html:203
+msgid "Contact"
+msgstr "Contact"
+
+#: app/main/routes.py:943 app/templates/base.html:214
+msgid "Promote"
+msgstr "Promouvoir"
+
+#: app/main/routes.py:948 app/templates/base.html:222
+msgid "Wisdom"
+msgstr "Sagesse"
+
+#: app/templates/about.html:5
+msgid "Dedication"
+msgstr "Dévouement"
+
+#: app/templates/about.html:6
+msgid "Kotto Bass: spirit of joy"
+msgstr "Kotto Bass: esprit de joie"
+
+#: app/templates/about.html:7
+msgid "Miriam Makeba: spirit of nurture"
+msgstr "Miriam Makeba: esprit de culture"
+
+#: app/templates/about.html:8
+msgid "Patrice Lumumba: spirit of unity"
+msgstr "Patrice Lumumba: esprit d'unité"
+
+#: app/templates/about.html:9
+msgid "Thomas Sankara: spirit of integrity"
+msgstr "Thomas Sankara: esprit d'intégrité"
+
+#: app/templates/about.html:10
+msgid "niitii's anthem is"
+msgstr "L'hymne de niitii est"
+
+#: app/templates/about.html:10
+msgid "by Kotto Bass"
+msgstr "par Kotto Bass"
+
+#: app/templates/about.html:11
+msgid "niitii green RGB(37, 137, 37) is in honor of Sankara"
+msgstr "niitii vert RVB(37, 137, 37) est en l'honneur de Sankara"
+
+#: app/templates/about.html:12 app/templates/base.html:192
+msgid ""
+"How it is today is how it was yesterday, so the wisdom of yesterday "
+"stands today."
+msgstr ""
+"Ce qui est aujourd'hui est ce qui était hier, donc la sagesse d'hier "
+"reste valable aujourd'hui."
+
+#: app/templates/auth/login.html:7 app/templates/base.html:42
+#: app/templates/base.html:128
+msgid "Login"
+msgstr "Se connecter"
+
+#: app/templates/base.html:46
+msgid "New post"
+msgstr "Nouvelle publication"
+
+#: app/templates/base.html:81 app/templates/base.html:112
+#: app/templates/edit_account.html:7 app/templates/edit_account_admin.html:7
+msgid "Settings"
+msgstr "Paramètres"
+
+#: app/templates/base.html:116
+msgid "Logout"
+msgstr "Déconnexion"
+
+#: app/templates/base.html:211 app/templates/chatii.html:15
+msgid "Code"
+msgstr "Code"
+
+#: app/templates/auth/register.html:16 app/templates/chatii.html:9
+msgid "Name"
+msgstr "Nom"
+
+#: app/templates/chatii.html:20
+msgid "required"
+msgstr "demandé"
+
+#: app/templates/chatii.html:27
+msgid "Join Room"
+msgstr "Rejoignez la salle"
+
+#: app/templates/chatii.html:28
+msgid "Create Room"
+msgstr "Créer une salle"
+
+#: app/templates/chatii_room.html:26 app/templates/message.html:71
+msgid "Send"
+msgstr "Envoyer"
+
+#: app/templates/chatii_room.html:37
+msgid "Invite"
+msgstr "Inviter"
+
+#: app/templates/chatii_room.html:42 app/templates/edit_account.html:244
+#: app/templates/edit_account.html:267
+#: app/templates/edit_account_admin.html:206 app/templates/edit_post.html:119
+#: app/templates/macros/_macros.html:81 app/templates/macros/_macros.html:156
+#: app/templates/message.html:82 app/templates/notification.html:35
+#: app/templates/user.html:133
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: app/templates/auth/recover.html:23 app/templates/chatii_room.html:43
+#: app/templates/edit_account.html:124 app/templates/edit_account.html:150
+#: app/templates/edit_account.html:174 app/templates/edit_account.html:227
+#: app/templates/edit_account_admin.html:157
+#: app/templates/edit_account_admin.html:185 app/templates/edit_post.html:102
+#: app/templates/macros/_macros.html:157 app/templates/new_post.html:68
+#: app/templates/post.html:183 app/templates/user.html:134
+msgid "Submit"
+msgstr "Soumettre"
+
+#: app/templates/edit_account.html:10 app/templates/edit_account.html:25
+#: app/templates/edit_account_admin.html:10
+#: app/templates/edit_account_admin.html:19
+msgid "Profile"
+msgstr "Profil"
+
+#: app/templates/auth/login.html:26 app/templates/auth/register.html:28
+#: app/templates/edit_account.html:11 app/templates/edit_account.html:170
+#: app/templates/edit_account.html:263 app/templates/edit_account_admin.html:11
+msgid "Password"
+msgstr "Mot de passe"
+
+#: app/templates/auth/recover.html:10 app/templates/auth/register.html:24
+#: app/templates/edit_account.html:12
+msgid "Email"
+msgstr "Email"
+
+#: app/templates/edit_account.html:14 app/templates/edit_account.html:185
+#: app/templates/edit_account_admin.html:142
+msgid "Confirm"
+msgstr "Confirmer"
+
+#: app/templates/edit_account.html:16 app/templates/edit_account.html:208
+#: app/templates/edit_account_admin.html:152
+msgid "MFA"
+msgstr "MFA"
+
+#: app/templates/edit_account.html:17
+msgid "QR"
+msgstr "QR"
+
+#: app/templates/edit_account.html:18 app/templates/edit_account.html:55
+#: app/templates/edit_account.html:256 app/templates/edit_account.html:268
+#: app/templates/edit_account_admin.html:12
+#: app/templates/edit_account_admin.html:44
+#: app/templates/edit_account_admin.html:196
+#: app/templates/edit_account_admin.html:207 app/templates/edit_post.html:111
+#: app/templates/edit_post.html:120 app/templates/macros/_macros.html:82
+#: app/templates/message.html:83 app/templates/notification.html:36
+msgid "Delete"
+msgstr "Supprimer"
+
+#: app/templates/edit_account.html:38 app/templates/edit_account_admin.html:32
+msgid "Joined"
+msgstr "Inscrit"
+
+#: app/templates/edit_account.html:62 app/templates/edit_account_admin.html:51
+msgid "Photo link"
+msgstr "Lien photo"
+
+#: app/templates/edit_account.html:66 app/templates/edit_account_admin.html:55
+msgid "Song name"
+msgstr "Nom de la chanson"
+
+#: app/templates/edit_account.html:70 app/templates/edit_account_admin.html:59
+msgid "Song link"
+msgstr "Lien de la chanson"
+
+#: app/templates/edit_account.html:74 app/templates/edit_account_admin.html:63
+msgid "Location"
+msgstr "Emplacement"
+
+#: app/templates/edit_account.html:78 app/templates/edit_account_admin.html:67
+msgid "Banner"
+msgstr "Bannière"
+
+#: app/templates/edit_account.html:82 app/templates/edit_account_admin.html:71
+msgid "Phone"
+msgstr "Téléphone"
+
+#: app/templates/edit_account.html:83 app/templates/edit_account_admin.html:72
+msgid "+country code-123-456-7890"
+msgstr "Téléphone : +code du pays"
+
+#: app/templates/edit_account.html:87 app/templates/edit_account_admin.html:75
+msgid "Public email"
+msgstr "Adresse e-mail publique"
+
+#: app/templates/edit_account.html:91 app/templates/edit_account_admin.html:79
+#: app/templates/edit_post.html:55 app/templates/new_post.html:37
+msgid "Viewer"
+msgstr "Viseur"
+
+#: app/templates/edit_account.html:99 app/templates/edit_account_admin.html:87
+msgid "Birth"
+msgstr "Naissance"
+
+#: app/templates/edit_account.html:103 app/templates/edit_account_admin.html:91
+#: app/templates/edit_post.html:65
+msgid "Label"
+msgstr "Étiquette"
+
+#: app/templates/edit_account.html:107 app/templates/edit_account_admin.html:95
+msgid "Permission"
+msgstr "Autorisation"
+
+#: app/templates/edit_account.html:119
+#: app/templates/edit_account_admin.html:114
+msgid "About me"
+msgstr "Sur moi"
+
+#: app/templates/edit_account.html:133
+#: app/templates/edit_account_admin.html:166
+msgid "Change Password"
+msgstr "Changer le mot de passe"
+
+#: app/templates/edit_account.html:138
+msgid "Current password"
+msgstr "Mot de passe actuel"
+
+#: app/templates/auth/register.html:32 app/templates/edit_account.html:146
+#: app/templates/edit_account_admin.html:176
+msgid "Confirm password"
+msgstr "Confirmez le mot de passe"
+
+#: app/templates/edit_account.html:159
+msgid "Change Email"
+msgstr "Changer d'e-mail"
+
+#: app/templates/edit_account.html:166
+msgid "New email"
+msgstr "Nouvel e-mail"
+
+#: app/templates/edit_account.html:183
+msgid "Confirm Account"
+msgstr "Confirmer le compte"
+
+#: app/templates/edit_account.html:192
+msgid "My QR"
+msgstr "Mon QR"
+
+#: app/templates/edit_account.html:223
+msgid "Token"
+msgstr "Jeton"
+
+#: app/templates/edit_account.html:233 app/templates/edit_account.html:245
+#: app/templates/edit_account_admin.html:125
+msgid "Disable"
+msgstr "Désactiver"
+
+#: app/templates/edit_account.html:240
+#: app/templates/edit_account_admin.html:203
+msgid "token"
+msgstr "Jeton"
+
+#: app/templates/edit_account.html:254
+#: app/templates/edit_account_admin.html:194
+msgid "Delete Account"
+msgstr "Supprimer le compte"
+
+#: app/templates/edit_account_admin.html:131
+msgid "Verify"
+msgstr "Vérifier"
+
+#: app/templates/edit_account_admin.html:180
+msgid "MFA token"
+msgstr "Jeton MFA"
+
+#: app/templates/edit_post.html:15 app/templates/new_post.html:17
+msgid "Body"
+msgstr "Corps"
+
+#: app/templates/edit_post.html:23 app/templates/new_post.html:22
+msgid "Link photo"
+msgstr "Lien vers la photo"
+
+#: app/templates/edit_post.html:35
+msgid "Delete photo"
+msgstr "Supprimer la photo"
+
+#: app/templates/edit_post.html:50 app/templates/new_post.html:32
+msgid "Tags"
+msgstr "Balises"
+
+#: app/templates/edit_post.html:74 app/templates/new_post.html:48
+msgid "Disable comments"
+msgstr "Désactiver les commentaires"
+
+#: app/templates/edit_post.html:80 app/templates/new_post.html:55
+#: app/templates/post.html:138
+msgid "NSFW"
+msgstr "NSFW"
+
+#: app/templates/edit_post.html:87
+msgid "Lock"
+msgstr "Verrouiller"
+
+#: app/templates/edit_post.html:108
+msgid "Delete Post"
+msgstr "Supprimer la publication"
+
+#: app/templates/flagged_post.html:6
+msgid "Flagged Post"
+msgstr "Message signalé"
+
+#: app/templates/follower.html:6 app/templates/user.html:95
+msgid "Followers"
+msgstr "Abonnées"
+
+#: app/templates/follower.html:20 app/templates/following.html:20
+#, python-format
+msgid "%(count)s followers"
+msgstr "%(count)s abonnées"
+
+#: app/templates/follower.html:20 app/templates/following.html:20
+#, python-format
+msgid "%(count)s following"
+msgstr "%(count)s suivant"
+
+#: app/templates/follower.html:29 app/templates/following.html:29
+#: app/templates/user.html:46
+msgid "follow"
+msgstr "suivre"
+
+#: app/templates/follower.html:35 app/templates/following.html:35
+#: app/templates/user.html:52
+msgid "unfollow"
+msgstr "se désabonner"
+
+#: app/templates/new_post.html:12
+msgid "Title"
+msgstr "Titre"
+
+#: app/templates/notification.html:6
+msgid "Notifications"
+msgstr "Notifications"
+
+#: app/templates/macros/_macros.html:74 app/templates/notification.html:28
+msgid "delete"
+msgstr "Supprimer"
+
+#: app/templates/macros/_macros.html:56 app/templates/post.html:31
+msgid "Edit"
+msgstr "Editar"
+
+#: app/templates/post.html:109 app/templates/user.html:89
+msgid "Comments"
+msgstr "Commentaires"
+
+#: app/templates/post.html:117
+msgid "My comment"
+msgstr "Mon commentaire"
+
+#: app/templates/post.html:126
+msgid "Flag"
+msgstr "Drapeau"
+
+#: app/templates/post.html:136
+msgid "REPORT"
+msgstr "RAPPORT"
+
+#: app/templates/post.html:141
+msgid "Spam"
+msgstr "Courrier indésirable"
+
+#: app/templates/macros/_macros.html:151 app/templates/post.html:162
+msgid "Anon"
+msgstr "Anon"
+
+#: app/templates/post.html:168
+msgid "Direct"
+msgstr "Direct"
+
+#: app/templates/post.html:175
+msgid "Pin"
+msgstr "Épingle"
+
+#: app/templates/macros/_macros.html:65 app/templates/post.html:201
+#: app/templates/user_comment.html:14
+msgid "enable"
+msgstr "activer"
+
+#: app/templates/macros/_macros.html:65 app/templates/post.html:202
+#: app/templates/user_comment.html:15
+msgid "disable"
+msgstr "désactiver"
+
+#: app/templates/macros/_macros.html:45 app/templates/macros/_macros.html:110
+#: app/templates/post.html:203 app/templates/user_comment.html:16
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: app/templates/user.html:32 app/templates/user.html:61
+#: app/templates/user.html:114
+msgid "Ping"
+msgstr "Ping"
+
+#: app/templates/user.html:84
+msgid "Posts"
+msgstr "Articles"
+
+#: app/templates/user.html:116
+msgid "Ping followers"
+msgstr "Notifier les abonnés"
+
+#: app/templates/auth/login.html:22 app/templates/auth/register.html:20
+msgid "Username"
+msgstr "Nom d'utilisateur"
+
+#: app/templates/auth/login.html:30
+msgid "MFA Token"
+msgstr "Jeton MFA"
+
+#: app/templates/auth/login.html:36
+msgid "Remember me"
+msgstr "Souviens-toi de moi"
+
+#: app/templates/auth/login.html:41
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: app/templates/auth/login.html:46
+msgid "Reset password - MFA token"
+msgstr "Réinitialisation du mot de passe – Jeton MFA"
+
+#: app/templates/auth/recover.html:6
+msgid "Recover Login"
+msgstr "Récupérer l'accès"
+
+#: app/templates/auth/recover.html:15
+msgid "Request password"
+msgstr "Demander un mot de passe"
+
+#: app/templates/auth/recover.html:20
+msgid "Request token"
+msgstr "Jeton de demande"
+
+#: app/templates/email/admin_token.html:8
+#: app/templates/email/change_email.html:12
+#: app/templates/email/confirm_account.html:12
+#: app/templates/email/export_posts.html:6
+#: app/templates/email/password_notice.html:8
+#: app/templates/email/reset_password.html:12
+msgid "Note: DO NOT REPLY"
+msgstr "Remarque : NE PAS RÉPONDRE"
+
+#: app/templates/email/change_email.html:7
+msgid "Confirm email link"
+msgstr "Confirmer le lien e-mail"
+
+#: app/templates/email/change_email.html:10
+#: app/templates/email/confirm_account.html:10
+#: app/templates/email/reset_password.html:10
+msgid "Copy link:"
+msgstr "Copier le lien:"
+
+#: app/templates/email/confirm_account.html:7
+msgid "Confirm account link"
+msgstr "Confirmer le lien du compte"
+
+#: app/templates/email/export_posts.html:5
+msgid "Posts archive is attached"
+msgstr "Les archives des articles sont jointes"
+
+#: app/templates/email/password_notice.html:6
+#, python-format
+msgid "Password reset - %(actor)s"
+msgstr "Réinitialisation du mot de passe - %(actor)s"
+
+#: app/templates/email/reset_password.html:7
+msgid "Reset password link"
+msgstr "Lien de réinitialisation du mot de passe"
+
+#: app/templates/errors/403.html:7
+msgid "Forbidden"
+msgstr "Interdit"
+
+#: app/templates/errors/403.html:8 app/templates/errors/404.html:8
+#: app/templates/errors/500.html:8
+msgid "Homepage"
+msgstr "Page d'accueil"
+
+#: app/templates/errors/404.html:7
+msgid "Not found"
+msgstr "Non trouvé"
+
+#: app/templates/errors/500.html:7
+msgid "Administrator has been notified"
+msgstr "L'administrateur a été notifié"
+
+#: app/templates/macros/_macros.html:63
+msgid "post"
+msgstr "article"
+
+#: app/templates/macros/_macros.html:71
+#, python-format
+msgid "%(label)s"
+msgstr "%(label)s"
+
+#: app/templates/macros/_macros.html:98
+msgid "comment"
+msgstr "commentaire"
+
+#: app/templates/macros/_macros.html:131
+msgid "Reply"
+msgstr "Répondre"
+

@@ -1,0 +1,8 @@
+/*Open your main CSS file where Tailwind is imported.*/
+/*Add the prefix rule directly inside the import statement: @import "tailwindcss" prefix(tw);*/
+/*https://github.com/tailwindlabs/tailwindcss/discussions/16046*/
+/*@import "tailwindcss" prefix(tw);*/
+@import "tailwindcss";
+/*Markdown plugin*/
+@plugin "@tailwindcss/typography";
+

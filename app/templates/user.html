@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="min-h-[50svh]">
+        <div class="max-w-3xl mx-auto rounded-xl overflow-hidden shadow-md dark:shadow-black/50">
+        <div class="h-32 bg-gradient-to-r from-green-300 to-green-500 dark:bg-[rgb(37,137,37)]"></div>
+        <div class="px-5 py-2 flex flex-col gap-2 pb-6">
+          <div class="size-24 -mt-16">
+            {{ macros.avatar(user, 'w-full h-full rounded-full object-center object-cover') }}
+          </div>
+          <div class="flex items-center space-x-1 text-xl font-bold">
+            {{ macros.name(user) }} <span {{'hidden' if not age}}> {{ age if age  }}</span>
+          </div>
+
+          {% set song = user.get_song() %}
+          {% if song %}
+          <div class="flex justify-start inline-block rounded-md">
+            <a href="{{ song.get('link') }}" target="_blank" rel="noopener noreferrer" class="text-blue-400">
+              {{ macros.svg('size-4 inline', 'song') }}
+              {{ song.get('name') }}
+            </a>
+          </div>
+          {% endif %}
+
+        {% if user.can_view() %}
+            {% if authUser %}
+                {% if not sameUser %}
+                <div class="flex gap-2">
+                    <button type="button" id="pingBtn" class="px-1.5 py-0.5 border border-gray-400 font-medium text-sm rounded-xl flex items-center gap-1.5">
+                      {{ macros.svg('size-4', 'ping') }}
+                      {{ _('Ping') }}
+                    </button>
+                  <div>
+                    <a href="{{ url_for('main.message', username=user.username) }}" class="px-1.5 py-0.5 border border-gray-400 font-medium text-sm rounded-xl flex items-center gap-1.5">
+                      {{ macros.svg('size-4', 'inbox') }}
+                      {{ _('Message') }}
+                    </a>
+                  </div>
+<!--FOLLOW BUTTON-->
+                  <div>
+                    {% if not current_user.is_following(user.username) %}
+                    <form action="{{ url_for('main.follow', username=user.username) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <button type="submit" name="submit" value="follow" class="px-1.5 py-0.5 text-white bg-blue-600 font-medium text-sm rounded-xl">{{ _('follow') }}</button>
+                    </form>
+                    {% else %}
+                    <form action="{{ url_for('main.unfollow', username=user.username) }}" method="post">
+                      <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                      <input name="utcOffset" type="hidden" value="">
+                      <button type="submit" name="submit" value="unfollow" class="px-1.5 py-0.5 text-white bg-blue-600 font-medium text-sm rounded-xl">{{ _('unfollow') }}</button>
+                    </form>
+                    {% endif %}
+                  </div>
+                </div>
+                {% elif user.followers_count() > 0 %}
+                  <div>
+                    <button type="button" id="pingBtn" class="px-1.5 py-0.5 border border-gray-400 font-medium text-sm rounded-xl flex items-center gap-1.5">
+                      {{ macros.svg('size-4', 'ping') }}
+                     {{ _('Ping') }}
+                    </button>
+                  </div>
+                {% endif %}
+
+                {% if user.about_me %}
+                <p>{{ user.about_me }}</p>
+                {% endif %}
+                
+                {% if user.location or user.contact_email %}
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center">
+                    {{ macros.svg('size-4 pe-0.5', 'globe') }}
+                    {{ user.location if user.location }}
+                  </span>
+                  <a href="mailto:{{ user.contact_email }}?subject={{ user.username}}%20-%20niitii&body={{ user.username }}%2C%0A%0A" class="text-blue-600 hover:underline font-medium">{{ user.contact_email if user.contact_email }}</a>
+                </div>
+                {% endif %}
+            {% endif %}
+              <div">
+                <div class="flex items-center gap-4 text-xs lg:text-sm">
+                  <div>
+                    <span class="font-semibold">{{ user.posts_count() }}</span>
+                    <span class="text-gray-400"> {{ _('Posts') }}</span>
+                  </div>
+                  <div>
+                   {% if sameUser or canMod %}<a href="{{ url_for('main.user_comment', username=user.username) }}" class="hover:underline">{% endif %}
+                      <span class="font-semibold">{{ user.get_comment_count() }}</span>
+                      <span class="text-gray-400"> {{ _('Comments') }}</span>
+                    </a>
+                  </div>
+                  <div>
+                    <a href="{{ url_for('main.follower', username=user.username) }}" class="hover:underline">
+                      <span id="followerCount" class="font-semibold">{{ user.followers_count() }}</span>
+                      <span class="text-gray-400"> {{ _('Followers') }}</span>
+                    </a>
+                  </div>
+                  <div>
+                    <a href="{{ url_for('main.following', username=user.username) }}" class="hover:underline">
+                      <span id="followingCount" class="font-semibold">{{ user.following_count() }}</span>
+                      <span class="text-gray-400"> {{ _('Following') }}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+           
+        <dialog id="pingDial" class="m-auto rounded-lg p-6 backdrop:bg-gray-900/50 w-full max-w-sm">
+          <form action="{{ url_for('main.ping', username=user.username) if not sameUser else url_for('main.ping_follower')}}" method="post">
+            <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+            <input name="utcOffset" type="hidden" value="">
+            <div class="rounded-lg max-w-md w-full">
+              {% if not sameUser %}
+              <h3 class="text-lg text-center font-bold">{{ _('Ping') }}</h3>
+              {% else %}
+              <h3 class="text-lg text-center font-bold">{{ _('Ping followers') }}</h3>
+              {% endif %}
+            </div>
+            <div class="flex flex-col items-center justify-end">
+              <label for="body" class="block text-sm font-medium"></label>
+              <textarea autofocus maxlength="300" minlength="1" id="body" name="body" rows="3" class="block w-full px-3.5 py-2 border border-gray-400 rounded-lg mt-2 outline-none" required></textarea>
+              {% if not sameUser %}
+              <div>
+                <label for="pingCheck" class="flex items-center gap-1 cursor-pointer mt-2">
+                  <input type="checkbox" id="pingCheck" name="pingCheck" />
+                  <span class="text-xs font-semibolddsaf">{{ current_user.username }}</span>
+                </label>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="flex justify-between space-x-10 mt-4">
+              <button type="button" name="cancel" formmethod="dialog" class="{{ macros.submitClass('gray') }}">{{ _('Cancel') }}</button>
+              <button type="submit" name="ping" class="{{ macros.submitClass('blue') }}">{{ _('Submit') }}</button>
+            </div>
+          </form>
+        </dialog>
+
+        <div id="posts" class="mx-auto">
+          {% for post in posts %}
+            {% include '_post.html' %}
+          {% endfor %}
+        </div>
+        {{ macros.pagination(pagination, 'main.user', username=user.username) }}
+  <!--END USER.CAN_VIEW-->
+        {% endif %}
+    </div>
+
+      <script type="module">
+        import { timestamp, updateSlide, setUTC, lightbox, fetchPage } from '/static/js/module.js';
+        lightbox();
+        setUTC();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        {% if authUser %}
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          fetchPage(e.target, e.submitter, true);
+          if (e.submitter.value === 'follow') {
+            e.submitter.textContent = 'unfollow';
+            e.submitter.value = 'unfollow';
+            e.target.action = e.target.action.replace("follow","unfollow");
+          }
+          else if (e.submitter.value === 'unfollow') {
+            e.submitter.textContent = 'follow';
+            e.submitter.value = 'follow';
+            e.target.action = e.target.action.replace("unfollow","follow");
+          }
+          else if (e.submitter.name == 'ping') {
+            document.querySelector("#pingDial").close();
+            e.target.reset();
+          }
+        });
+        {% endif %}
+
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const cards = newDoc.querySelector('#posts').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#posts').innerHTML = cards;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+                timestamp(options);
+              })
+              .catch(error => {
+                console.error(error.message);
+              });
+          }
+
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.id === 'pingBtn') document.querySelector("#pingDial").showModal();
+
+            const dialog = document.querySelector("#pingDial");
+            if (dialog && eBtn.name == 'cancel') {
+              dialog.querySelector('form').reset();
+              dialog.close();
+            }
+          }
+
+          const slider = e.target.closest('button');
+          if (slider && ["prevSlide", "nextSlide"].includes(slider.name)) updateSlide(slider);
+        });
+      </script>
+{% endblock %}

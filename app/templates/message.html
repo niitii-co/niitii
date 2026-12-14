@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto">
+        <div class="pb-2 border-b border-gray-400 flex items-center justify-between">
+          <div class="flex items-center">
+            {{ macros.avatar(converser, 'size-10 rounded-full object-cover', 'data-no-lightbox') }}
+            <a href="{{ url_for('main.user', username=converser.username) }}">
+              <div class="font-semibold px-2">
+                  {{ macros.name(converser) }}
+              </div>
+            </a>
+          </div>
+          <div>
+            <button type="button" name="editBtn" class="px-2">
+                {{ macros.svg('size-4 inline', 'trash') }}
+            </button>
+          </div>
+        </div>
+
+        <div name="container" class="h-[75svh] overflow-y-auto scroll-smooth flex-1 p-4 space-y-4">
+          {% for m in messages %}
+          <div name="msgCard" data-msg-id={{m.id}} {{'data-my-msg' if m.sender == current_user}}>
+            {% set m_photo = m.get_photo()['link'] %}
+            {% if m.sender == current_user %}
+            <div class="flex gap-3 justify-end max-w-lg ms-auto">
+              <div>
+                <div class="bg-blue-500 text-white px-2 py-2.5 rounded-2xl rounded-br-none">
+                  {% if m_photo %}
+                  <img class="rounded-lg object-cover" src="{{ m.get_url() }}" alt="message photo" loading="lazy">
+                  {% endif %}
+                  <p name="msgBody" class="whitespace-pre-wrap">{{ m.decrypt(m.body) }}</p>
+                </div>
+                <div class="flex mt-1 text-xs">
+                  <time datetime="{{m.timestamp}}" class="text-slate-400"></time>
+                  <button type="button" name="delBtn" value="{{m.id}}" class="last:ms-auto px-2" hidden>
+                    {{ macros.svg('size-3 inline', 'trash') }}
+                  </button>
+                  </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="flex justify-start gap-3 max-w-lg me-auto">
+              <div>
+                <div class="px-2 py-2.5 rounded-2xl rounded-bl-none shadow-sm dark:shadow-black/50">
+                  {% if m_photo %}
+                  <img class="rounded-lg object-cover" src="{{ m.get_url() }}" alt="message photo" loading="lazy">
+                  {% endif %}
+                  <p name="msgBody" class="whitespace-pre-wrap">{{ m.decrypt(m.body) }}</p>
+                </div>
+                <div class="flex items-center mt-1 text-xs">
+                  <time datetime="{{m.timestamp}}" class="only:ms-auto last:ms-auto text-slate-400 text-start"></time>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <form action="{{ url_for('main.send_message', username=converser.username) }}" method="post" enctype="multipart/form-data" class="p-2 bg-neutral-100/50 dark:bg-neutral-700/50 flex items-center rounded-md space-x-3">
+          <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <input name="utcOffset" type="hidden" value="">
+          <label for="photo">
+<!--Hidden Native File Input -->
+            <input type="file" name="photo" id="photo" class="hidden" aria-label="Upload file" accept="image/*, .jpg, .jpeg, .png, .gif">
+            {{ macros.svg('size-5 lg:size-6 inline', 'upload') }}
+          </label>
+          <textarea id="body" maxlength="5000" minlength="1" name="body" rows="2" class="flex-1 border border-gray-400 rounded-sm p-2 text-sm" required></textarea>
+          <button type="submit" name="submit" value="message" class="bg-blue-600 text-white px-2 lg:px-4 py-2 rounded-full text-xs lg:text-sm">{{ _('Send') }}</button>
+        </form>
+      </div>
+
+<!--JS CONTENT-->
+        <dialog id="delDial" class="max-w-sm rounded-lg p-6 backdrop:bg-gray-400/50 w-2/3 m-auto">
+          <form action="" method="post">
+            <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+            <input name="utcOffset" type="hidden" value="">
+            <input name="inputId" type="hidden" value="">
+            <div class="flex justify-center space-x-12">
+              <button type="button" name="clsDial" formmethod="dialog" class="{{ macros.submitClass('gray') }}">{{ _('Cancel') }}</button>
+              <button type="submit" name="delMsg" value="" class="{{ macros.submitClass('red') }}">{{ _('Delete') }}</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+
+      <div id="showCard" name="msgCard" data-msg-id="" data-my-msg hidden>
+        <div class="flex gap-3 justify-end max-w-lg ms-auto">
+          <div>
+            <div class="bg-blue-500 text-white px-4 py-2.5 rounded-2xl rounded-br-none">
+              <p name="msgBody" class="whitespace-pre-wrap"></p>
+            </div>
+            <div class="flex mt-2 text-xs">
+              <button type="button" name="delBtn" value="" class="last:ms-auto px-2" hidden>
+                {{ macros.svg('size-3 inline', 'trash') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script type="module">
+        import { maxFileSize, timestamp, setUTC, lightbox, fetchPage, linkify } from '/static/js/module.js';
+        lightbox();
+        setUTC();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        Array.from(document.querySelectorAll('[name="msgBody"]')).forEach((ele) => {
+          ele.innerHTML = linkify(ele.textContent);
+        });
+
+        const textarea = document.getElementById('body');
+        textarea.addEventListener('focus', () => {
+          textarea.rows = 4;
+        });
+        textarea.addEventListener('blur', () => {
+          textarea.rows = 2;
+        });
+
+        document.getElementById('photo')?.addEventListener('change', (e) => {
+          let files = Array.from(e.target.files);
+          for (let i = 0; i < files.length; i++) {
+            if (files[i].size > (maxFileSize)) {
+              const size = Math.floor(files[i].size / (1024 * 1024));
+              alert(`LIMIT 10MB \n${files[i].name} - ${size}MB`);
+            }
+          }
+        });
+
+        let msgId;
+
+        const main = document.querySelector('main');
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          if (e.submitter.name === 'delMsg') {
+            fetchPage(e.target, e.submitter, true);
+            e.target.closest('dialog').close();
+            const msgId = e.submitter.value;
+            main.querySelector(`[data-msg-id="${msgId}"]`).remove();
+          }
+          else if (e.submitter.value === 'message') {
+            let dt = new DataTransfer();
+            let files = e.target.photo.files;
+
+            if (files && files.length > 0) {
+              for (let i = 0; i < files.length && i < 5; i++) {
+                if (files[i].size < maxFileSize) dt.items.add(files[i]);
+              }
+              e.target.photo.files = dt.files;
+            }
+
+
+            fetchPage(e.target, e.submitter, true)
+              .then((data) => {
+                const card = document.querySelector('#showCard').cloneNode(true);
+                const cardBody = card.querySelector('[name="msgBody"]');
+                const cardBtn = card.querySelector('button');
+                const newTime = document.createElement("time");
+                card.removeAttribute('id');
+                card.hidden = false;
+                cardBtn.value = data.id;
+                card.dataset.msgId = data.id;
+                newTime.classList.add('text-slate-400');
+                e.submitter.disabled = true;
+                e.submitter.classList.toggle('bg-blue-600');
+                let img;
+
+// 3S TIMEOUT FOR THE DIGITALOCEAN SPACES TO UPLOAD
+                setTimeout(() => {
+                  if (data.photo) {
+                    img = document.createElement("img");
+                    img.classList.add("rounded-lg", "object-cover");
+                    img.src = data.photo;
+                  }
+
+                  if (img) cardBody.parentNode.insertBefore(img, cardBody);
+
+                  cardBody.innerHTML = linkify(data.body);
+                  newTime.dateTime = data.timestamp;
+                  cardBtn.parentNode.insertBefore(newTime, cardBtn);
+
+                  document.querySelector('[name="container"]').appendChild(card);
+                  e.submitter.disabled = false;
+                  e.submitter.classList.toggle('bg-blue-600');
+                  timestamp(options, false);
+                  lightbox();
+                }, 3000);
+              });
+            e.target.reset();
+          }
+        });
+        
+        main.addEventListener('click', (e) => {
+          const eBtn = e.target.closest('button');
+
+          if (eBtn) {
+            if (eBtn.name === 'editBtn') {
+              Array.from(document.querySelectorAll('[name="delBtn"]')).forEach((ele) => {
+                ele.toggleAttribute('hidden');
+              });
+            }
+            else if (eBtn.name === 'delBtn') {
+              const card = eBtn.closest('[name="msgCard"]');
+              const msgId = eBtn.value;
+              const dialog = main.querySelector('#delDial');
+              const form = dialog.querySelector('form');
+              const inputId = dialog.querySelector('[name="inputId"]');
+              const submitBtn = dialog.querySelector('[name="delMsg"]');
+              form.action = `/del-message/${msgId}`;
+              inputId.value = msgId;
+              submitBtn.value = msgId;
+              delDial.showModal();
+            }
+            else if (eBtn.name === 'clsDial') {
+              const dialog = eBtn.closest('dialog');
+              dialog.close();
+            }
+          }
+        });
+      </script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto min-h-[50svh]">
+        <header class="rounded-md shadow-sm dark:shadow-black/50 p-2">
+          <div class="flex justify-between items-center">
+          <div class="flex items-center space-x-2 text-sm">
+            {{ macros.avatar(user, 'size-10 rounded-full object-cover', 'data-no-lightbox') }}
+            <div class="flex flex-col gap-y-0">
+              <div class="flex items-center font-semibold space-x-1">
+                {{ macros.name(user) }}
+              </div>
+              <div class="leading-none">
+                <time name="postTime" datetime="{{post.timestamp}}" class="text-xs"></time>
+                {% if post.edit_timestamp %}
+                *<time name="editTime" datetime="{{post.edit_timestamp}}" class="text-xs"></time>
+                {% endif %}
+                {% if post.locked %}
+                <span id="locked">
+                  {{ macros.svg('size-4 pb-0.5 inline', 'lock', '#F5BC15') }}
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight my-2">
+            <a href="{{ url_for('main.post', id=post.id) }}" class="hover:underline">
+            {{ post.title }}
+            </a>
+          </h1>
+        </header>
+
+        <section id="comments" class="space-y-2">
+          {% for c in comments %}
+          {{ macros.comment(c, authUser=True) }}
+          {% endfor %}
+        </section>
+      </div>
+
+      {{ macros.pagination(pagination, 'main.direct_comment', id=post.id) }}
+
+      <script type="module">
+        import { timestamp, lightbox, hideDropdown, setUTC, fetchPage } from '/static/js/module.js';
+        lightbox();
+        setUTC();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target)
+              .then((newDoc) => {
+                const cards = newDoc.querySelector('#comments').innerHTML;
+                const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+                const state = { updatedByFetch: true };
+                window.history.replaceState(state, '', e.target.href);
+                document.querySelector('#comments').innerHTML = cards;
+                document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+                timestamp(options);
+              })
+              .catch(error => {
+                console.error(error.message);
+              });
+          }
+
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.name === 'commentMenuBtn') {
+              hideDropdown(eBtn);
+              const parent = eBtn.closest('[name="commentTricolon"]');
+              const menu = parent.querySelector('[name="commentMenu"]');
+              menu.classList.toggle('hidden');
+            }
+            else if (eBtn.name === 'delBtn') {
+              const card = eBtn.closest('[name="commentMenu"]');
+              const delDial = card.querySelector('dialog');
+              delDial.showModal();
+            }
+            else if (eBtn.name === 'clsDial') {
+              const dialog = eBtn.closest('dialog');
+              dialog.close();
+            }
+          }
+        });
+
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          if (e.submitter.name === 'delComment') {
+            fetchPage(e.target, e.submitter, true);
+            e.target.closest('dialog').close();
+            e.target.closest('[name="commentCard"]').remove();
+          }
+          else {
+            fetchPage(e.target, e.submitter, true)
+              .then(() => {
+                window.location.reload();
+              });
+          }
+        });
+      </script>
+{% endblock %}

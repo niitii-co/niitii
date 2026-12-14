@@ -1,0 +1,111 @@
+{% import "macros/_macros.html" as macros %}
+
+{% set user = post.author %}
+{% set photos = post.get_photo() %}
+{% set img_tag = post.get_img_tag() %}
+
+{% set leftClass = "absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white py-6 px-1 rounded-full opacity-0 group-hover:opacity-100 transition" %}
+
+{% set rightClass = "absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white py-6 px-1 rounded-full opacity-0 group-hover:opacity-100 transition" %}
+
+      <div name="postCard" class="max-w-3xl overflow-hidden rounded-md shadow-sm dark:shadow-black/50 hover:bg-gray-100 dark:hover:bg-slate-800 p-2 mx-auto mt-4">
+      <a href="{{ url_for('main.post', id=post.id) }}">
+        {% if (photos['link'] | length) > 0 %}
+        <div class="relative overflow-hidden group">
+          <div class="flex transition-transform duration-500 ease-out" id="carouselTrack">
+            {% for p in photos['link'][0:2] %}
+            <img src="{{ photos['link'][loop.index0]}}" alt="Photo {{ loop.index }}" loading="lazy" class="w-full h-60 object-cover flex-shrink-0 {{ 'blur-2xl' if post.nsfw }}">
+            {% endfor %}
+          </div>
+          {% if (photos['link'] | length) > 1 %}
+          <button type="button" name="prevSlide" class="{{leftClass}}">
+            {{ macros.svg('size-6 inline', 'chevron-left') }}
+          </button>
+          <button type="button" name="nextSlide" class="{{rightClass}}">
+            {{ macros.svg('size-6 inline', 'chevron-right') }}
+          </button>
+          {% endif %}
+        </div>
+        {% elif (img_tag | length) > 0 %}
+        <div class="relative overflow-hidden group">
+          <div class="flex transition-transform duration-500 ease-out" id="carouselTrack">
+            {% for p in img_tag[0:2] %}
+            <img src="{{ img_tag[loop.index0]}}" alt="Photo {{ loop.index }}" loading="lazy" class="w-full h-60 object-cover flex-shrink-0 {{ 'blur-2xl' if post.nsfw }}">
+            {% endfor %}
+          </div>
+          {% if (img_tag | length) > 1 %}
+          <button type="button" name="prevSlide" class="{{leftClass}}">
+            {{ macros.svg('size-6 inline', 'chevron-left') }}
+          </button>
+          <button type="button" name="nextSlide" class="{{rightClass}}">
+            {{ macros.svg('size-6 inline', 'chevron-right') }}
+          </button>
+          {% endif %}
+        </div>
+        {% endif %}
+
+<!--Blog Content-->
+        <div class="p-4">
+          <h2 class="text-xl font-bold mb-4 leading-snug hover:underline">
+            {{ post.title }}
+            {% if post.locked %}
+              {{ macros.svg('size-6 pb-0.5 inline', 'lock', 'gray') }}
+            {% endif %}
+          </h2>
+
+          {% if post.tags or post.label or post.nsfw %}
+<!--TAGS-->
+          <div class="flex flex-wrap gap-2 my-4">
+            {% for tag in post.tags %}
+            <span class="bg-gray-400 px-1 py-0 text-xs rounded">{{ tag.name }}</span>
+            {% endfor %}
+            {% if post.label %}
+            <span class="bg-yellow-100 text-yellow-800 px-1 py-0 text-xs rounded">{{ post.label }}</span>
+            {% endif %}
+            {% if post.nsfw %}
+            <span class="bg-red-100 text-red-800 px-1 py-0 text-xs rounded">NSFW</span>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          {% if footer %}
+<!--PROFILE FOOTER-->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              {{ macros.avatar(user, 'w-10 h-10 rounded-full object-cover') }}
+              <div class="text-sm font-semibold">
+                {{ macros.name(user) }}
+              </div>
+            </div>
+	          <div class="flex flex-col">
+	            <div class="text-sm space-x-2 flex justify-end">
+		            <span>
+                  {{ macros.svg('size-4 pb-0.5 inline', 'vote') }}
+			            {{ post.votes }}
+		            </span>
+	              <span>
+                  {{ macros.svg('size-4 pb-0.5 inline', 'comment') }}
+              		{{ post.comments }}
+              	</span>
+            	</div>
+        	    <time class="text-xs font-medium flex justify-end" datetime="{{post.timestamp}}"></time>
+	          </div>
+          </div>
+          {% else %}
+          <div class="flex flex-col">
+    	      <div class="text-sm space-x-2 flex justify-end">
+  	          <span>
+                {{ macros.svg('size-4 pb-0.5 inline', 'vote') }}
+		            {{ post.votes }}
+	            </span>
+              <span>
+                {{ macros.svg('size-4 pb-0.5 inline', 'comment') }}
+            		{{ post.comments }}
+            	</span>
+          	</div>
+      	    <time class="text-xs font-medium flex justify-end" datetime="{{post.timestamp}}"></time>
+    	    </div>
+          {% endif %}
+        </div>
+      </a>
+      </div>

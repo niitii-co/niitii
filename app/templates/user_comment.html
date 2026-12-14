@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="max-w-3xl mx-auto min-h-[50svh]">
+        <section id="comments" class="space-y-2">
+        {% for c in comments %}
+        {{ macros.comment(c, authUser=True, view_post=True) }}
+        {% endfor %}
+        </section>
+      </div>
+
+<!--BABEL TRANSALATION TEXT TO UPDATE AFTER FETCH()-->
+      <span id="enable" hidden>{{ _('enable') }}</span>
+      <span id="disable" hidden>{{ _('disable') }}</span>
+      <span id="disabled" hidden>{{ _('Disabled') }}</span>
+
+      {{ macros.pagination(pagination, 'main.user_comment', username=user.username) }}
+
+      <script type="module">
+        import { timestamp, hideDropdown, lightbox, fetchPage } from '/static/js/module.js';
+        lightbox();
+
+        const options = {
+          timeStyle: 'short',
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        main.addEventListener('click', (e) => {
+          if (e.target.name === 'getPage') {
+            e.preventDefault();
+
+            fetchPage(e.target).then((newDoc) => {
+              const cards = newDoc.querySelector('#comments').innerHTML;
+              const pageNav = newDoc.querySelector('[name="pageNav"]').innerHTML;
+              const state = { updatedByFetch: true };
+              window.history.replaceState(state, '', e.target.href);
+              document.querySelector('#comments').innerHTML = cards;
+              document.querySelector('[name="pageNav"]').innerHTML = pageNav;
+              timestamp(options);
+            })
+            .catch(error => {
+              console.error(error.message);
+            });
+          }
+          
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.name === 'showParentBtn') {
+              const card = eBtn.closest('[name="commentCard"]');
+              const body = card.querySelector('[name="replyBody"]');
+              const parentToggle = card.querySelector('[name="parentToggle"]');
+              const isHidden = body.classList.toggle('hidden');
+              if (isHidden) parentToggle.innerHTML = "&plus;";
+              else parentToggle.innerHTML = "&minus;";
+            }
+            else if (eBtn.name === 'commentMenuBtn') {
+              hideDropdown(eBtn);
+              const parent = eBtn.closest('[name="commentTricolon"]');
+              const menu = parent.querySelector('[name="commentMenu"]');
+              menu.classList.toggle('hidden');
+            }
+            else if (eBtn.name === 'delBtn') {
+              const card = eBtn.closest('[name="commentMenu"]');
+              const delDial = card.querySelector('dialog');
+              delDial.showModal();
+            }
+            else if (eBtn.name === 'clsDial') {
+              const dialog = eBtn.closest('dialog');
+              dialog.close();
+            }
+          }
+        });
+
+        main.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          if (e.submitter.value === 'disable') {
+            const card = e.target.closest('[name="commentCard"]');
+            const body = card.querySelector('[name="commentBody"]');
+            const p = document.createElement('p');
+            p.textContent = document.getElementById('disabled').textContent;
+            fetchPage(e.target, e.submitter, true);
+            body.classList.add('italic');
+            body.textContent = '';
+            body.appendChild(p);
+            e.submitter.value = 'enable';
+            e.submitter.textContent = document.getElementById('enable').textContent;
+            e.target.closest('[name="commentMenu"]').classList.toggle('hidden');
+          }
+          else if (e.submitter.value === 'enable') {
+            const card = e.target.closest('[name="commentCard"]');
+            const body = card.querySelector('[name="commentBody"]');
+            const id = body.id;
+            fetchPage(e.target, e.submitter, true)
+              .then((newDoc) => {
+                const newBody = newDoc.querySelector(`#${id}`);
+                body.classList.remove('italic');
+                body.innerHTML = newBody.innerHTML;
+              });
+            e.submitter.value = 'disable';
+            e.submitter.textContent = document.getElementById('disable').textContent;
+            e.target.closest('[name="commentMenu"]').classList.toggle('hidden');
+          }
+          else if (e.submitter.name === 'delComment') {
+            fetchPage(e.target, e.submitter, true);
+            e.target.closest('dialog').close();
+            e.target.closest('[name="commentCard"]').remove();
+          }
+          else {
+            fetchPage(e.target, e.submitter, true)
+              .then(() => {
+                window.location.reload();
+              });
+          }
+        });
+      </script>
+{% endblock %}

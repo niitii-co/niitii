@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="flex min-h-screen max-w-6xl mx-auto">
+        <aside class="sticky top-0 h-[calc(100dvh-3rem)] overflow-y-auto w-[15vw] md:block hidden">
+          <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">{{ _('Settings') }}</h2>
+          <nav class="space-y-3 ps-2 mt-4">
+          {% set class = "flex items-center text-sm text-gray-600 dark:text-gray-300" %}
+            <a href="#profileNav" class="{{class}}">{{ _('Profile') }}</a>
+            <a href="#passwordNav" class="{{class}}">{{ _('Password') }}</a>
+            <a href="#deleteNav" class="{{class}}">{{ _('Delete') }}</a>
+          </nav>
+        </aside>
+
+        <div id="profileNav" class="w-full max-w-3xl flex-1 mx-auto">
+          <section class="rounded-2xl p-1">
+            <div class="pb-2 border-b border-gray-400">
+              <h1 class="text-xl font-semibold">{{ _('Profile') }}</h1>
+              <p class="text-xs text-gray-600 dark:text-gray-300">{{ user.editor }}</p>
+            </div>
+
+            <div class="flex items-center space-x-4 mt-4">
+              <div>
+              {{ macros.avatar(user, 'relative w-24 h-24 rounded-full object-cover') }}
+              </div>
+              <div>
+                <a href="{{ url_for('main.user', username=user.username) }}" class="flex items-center text-2xl space-x-1">{{ macros.name(user) }}</a>
+                {% set class = "text-xs text-gray-600 dark:text-gray-300" %}
+                <p class="{{class}}">{{user.email}}</p>
+                <p class="{{class}}">UTC: {{ user.utc_offset }}</p>
+                <p class="{{class}}">{{ _('Joined') }}:<time datetime="{{user.joined}}" class="ps-1 fs-6"></p>
+              </div>
+            </div>
+
+            <form action="{{ url_for('main.edit_account_admin', username=user.username) }}" method="post" name="editAccount" enctype="multipart/form-data">
+              <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+              <input name="utcOffset" type="hidden" value="">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+                {% if user.photo is not none and user.photo != 'None' %}
+                <div>
+                  <label class="flex items-center gap-1">
+                    <input type="checkbox" name="delPhoto" value="{{ user.photo }}"/>
+                    <span class="text-xs text-red-600">{{ _('Delete') }}</span>
+                  </label>
+                </div>
+                {% endif %}
+                {% set labelClass = "block text-sm text-gray-600 dark:text-gray-300" %}
+                {% set inputClass = "w-full border border-gray-400 rounded-lg px-3 py-1.5 mt-1 outline-none disabled:bg-gray-200 dark:disabled:bg-gray-600" %}
+                <div class="sm:col-span-2">
+                  <label for="photoLink" class="{{labelClass}}">{{ _('Photo link') }}</label>
+                  <input type="text" id="photoLink" name="photoLink" maxlength="200" minlength="1" autocomplete="off" value="{{ user.photo }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="songName" class="{{labelClass}}">{{ _('Song name') }}</label>
+                  <input type="text" name="songName" id="songName" maxlength="100" minlength="0" autocomplete="off" value="{{ song.get('name') if song }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="songLink" class="{{labelClass}}">{{ _('Song link') }}</label>
+                  <input type="text" name="songLink" id="songLink" maxlength="200" minlength="0" autocomplete="off" value="{{ song.get('link') if song }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="location" class="{{labelClass}}">{{ _('Location') }}</label>
+                  <input type="text" name="location" id="location" maxlength="200" minlength="0" autocomplete="off" value="{{ user.location }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="bannerFlag" class="{{labelClass}}">{{ _('Banner') }}</label>
+                  <input type="text" name="bannerFlag" id="bannerFlag" maxlength="28" minlength="0" autocomplete="off" value="{{ user.banner_flag }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="phone" class="{{labelClass}}">{{ _('Phone') }}</label>
+                  <input type="tel" id="phone" name="phone" autocomplete="on" pattern="{{ macros.phonePattern() }}" value="{{ user.phone }}" placeholder="{{ _('+country code-123-456-7890') }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="contactEmail" class="{{labelClass}}">{{ _('Public email') }}</label>
+                  <input type="email" name="contactEmail" id="contactEmail" maxlength="320" minlength="0" autocomplete="off" value="{{ user.contact_email }}" class="{{inputClass}}" disabled>
+                </div>
+                <div>
+                  <label for="viewer" class="{{labelClass}}">{{ _('Viewer') }}</label>
+                  <select type="text" name="viewer" id="viewer" class="{{inputClass}}" {{ 'disabled' if not canAdmin }}>
+                  <option {{ 'selected' if user.get_viewer() == 'PUBLIC' }} value="1">PUBLIC</option>
+                  <option {{ 'selected' if user.get_viewer() == 'USER' }} value="2">USER</option>
+                  <option {{ 'selected' if user.get_viewer() == 'FOLLOWER' }} value="4">FOLLOWER</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="birth" class="{{labelClass}}">{{ _('Birth') }}</label>
+                  <input type="date" name="birth" id="birth" max="{{min_age}}" value="{{ user.birth.strftime('%Y-%m-%d') if user.birth }}" class="{{inputClass}}" {{'disabled' if not user.birth }}>
+                </div>
+                <div>
+                  <label for="userLabel" class="{{labelClass}}">{{ _('Label') }}</label>
+                  <input type="text" name="label" id="userLabel" maxlength="32" minlength="0" autocomplete="off" value="{{ user.label if user.label is not none and user.label != 'None' }}" class="{{inputClass}}" {{ 'disabled' if not canAdmin }}>
+                </div>
+                <div>
+                  <label for="permission" class="{{labelClass}}">{{ _('Permission') }}</label>
+                  <select type="text" name="permission" id="permission" class="{{inputClass}}">
+                      <option {{ 'selected' if user.get_account_permission() == 'READ' }}  value="1">READ</option>
+                      <option {{ 'selected' if user.get_account_permission() == 'COMMENT' }}  value="2">COMMENT</option>
+                      <option {{ 'selected' if user.get_account_permission() == 'MESSAGE' }}  value="4">MESSAGE</option>
+                      <option {{ 'selected' if user.get_account_permission() == 'WRITE' }}  value="8">WRITE</option>
+
+                    {% if user.verified and user.mfa_enabled and canAdmin %}
+                      <option {{ 'selected' if user.get_account_permission() == 'MODERATE' }} value="16">MODERATE</option>
+                      {% if canAdmin %}
+                      <option {{ 'selected' if user.get_account_permission() == 'ADMIN' }} value="32">ADMIN</option>
+                      {% endif %}
+                      {% if canRoot %}
+                      <option {{ 'selected' if user.get_account_permission() == 'ROOT' }} value="64">ROOT</option>
+                      {% endif %}
+                    {% endif %}
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="aboutMe" class="{{labelClass}}">{{ _('About me') }}</label>
+                  <textarea name="aboutMe" id="aboutMe" maxlength="500" rows="5" autocomplete="off" class="{{inputClass}}" >{{ user.about_me }}</textarea>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                {% set class = "ms-3 text-sm" %}
+                {% if not sameUser %}
+                <div>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="disabled" class="appearance-none w-9 focus:outline-none checked:bg-blue-500 h-5 bg-gray-400 rounded-full before:inline-block before:rounded-full before:bg-white before:h-4 before:w-4 checked:before:translate-x-full shadow-inner before:ms-0.5" {{ 'checked' if user.disabled }} {{ 'disabled' if not canAdmin }}/>
+                    <span class="{{class}}">{{ _('Disable') }}</span>
+                  </label>
+                </div>
+                <div>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="verified" class="appearance-none w-9 focus:outline-none checked:bg-blue-500 h-5 bg-gray-400 rounded-full before:inline-block before:rounded-full before:bg-white before:h-4 before:w-4 checked:before:translate-x-full shadow-inner before:ms-0.5" {{ 'checked' if user.verified }} {{ 'disabled' if user.verified and not canAdmin }}/>
+                    <span class="{{class}}">{{ _('Verify') }}</span>
+                  </label>
+                </div>
+                {% endif %}
+                <div>
+                  <div class="flex items-center">
+                    {% if user.confirmed %}
+                    <span class="text-sm font-semibold text-blue-500">ON</span>
+                    {% else %}
+                    <span class="text-sm font-semibold text-gray-700">OFF</span>
+                    {% endif %}
+                    <span class="{{class}}">{{ _('Confirm') }}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center">
+                    {% if user.mfa_enabled %}
+                    <span class="text-sm font-semibold text-blue-500">ON</span>
+                    {% else %}
+                    <span class="text-sm font-semibold text-gray-700">OFF</span>
+                    {% endif %}
+                    <span class="{{class}}">{{ _('MFA') }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-3 mt-4">
+                <button type="submit" class="{{ macros.submitClass('blue') }}">{{ _('Submit') }}</button>
+              </div>
+            </form>
+          </section>
+
+          {% if canAdmin and not sameUser %}
+          {% set labelClass = "text-sm text-gray-600 dark:text-gray-300" %}
+          {% set inputClass = "block w-2/3 rounded-md border border-gray-400 px-3 py-1.5 mt-1 outline-none" %}
+          <section id="passwordNav" class="rounded-2xl p-1 mt-4">
+            <h2 class="text-xl pb-2 border-b border-gray-400">{{ _('Change Password') }}</h2>
+            <form action="{{ url_for('auth.admin_change_password', username=user.username) }}" method="post">
+              <input  name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+              <input name="utcOffset" type="hidden" value="">
+              <div class="grid grid-cols-1 gap-4 mt-4">
+                <div>
+                  <label for="password" class="{{labelClass}}">{{ _('New password') }}</label>
+                  <input type="password" id="password" maxlength="32" minlength="10" name="password" autocomplete="off" pattern="{{ macros.passwordPattern() }}" class="{{inputClass}}" required>
+                </div>
+                <div>
+                  <label for="password2" class="{{labelClass}}">{{ _('Confirm password') }}</label>
+                  <input type="password" name="password2" id="password2" maxlength="32" minlength="10" autocomplete="off" class="{{inputClass}}" required>
+                </div>
+                <div>
+                  <label for="pwResetMfa" class="{{labelClass}}">{{ _('MFA token') }}</label>
+                  <input type="text" name="mfaToken" id="pwResetMfa" maxlength="6" minlength="6" autocomplete="off" pattern="{{ macros.tokenPattern() }}" class="block w-1/4 rounded-md border border-gray-400 p-2 mt-1 outline-none" required>
+                </div>
+
+                <div class="flex items-center justify-end mt-4">
+                  <button type="submit" class="{{ macros.submitClass('blue') }}">{{ _('Submit') }}</button>
+                </div>
+              </div>
+            </form>
+          </section>
+          {% endif %}
+
+          {% if canAdmin and not sameUser %}
+          <section id="deleteNav" class="rounded-2xl p-1 mt-4">
+            <h2 class="text-xl font-semibold text-red-600 pb-2 border-b border-gray-400">{{ _('Delete Account') }}</h2>
+            <div class="flex items-center justify-end mt-4">
+              <button type="button" id="delBtn" class="{{ macros.submitClass('red') }}">{{ _('Delete') }}</button>
+            </div>
+
+            <dialog id="delDial" class="w-full max-w-sm rounded-lg backdrop:bg-gray-400/50 p-4 m-auto">
+              <form action="{{ url_for('main.del_account', username=user.username) }}" method="post">
+                <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+                <div class="flex flex-col items-center justify-end">
+                  <input type="text" name="mfaToken" id="delAccountMfa" maxlength="6" minlength="6" autocomplete="off" pattern="{{ macros.tokenPattern() }}" placeholder="{{ _('token') }}" class="block w-1/4 border border-gray-400 rounded-lg px-3.5 py-1.5 mt-1.5 outline-none" required>
+                </div>
+                <div class="flex justify-center space-x-12 mt-6">
+                  <button type="button" name="cancel" formmethod="dialog" class="{{ macros.submitClass('gray') }}">{{ _('Cancel') }}</button>
+                  <button type="submit" class="{{ macros.submitClass('red') }}">{{ _('Delete') }}</button>
+                </div>
+              </form>
+            </dialog>
+          </section>
+          {% endif %}
+        </div>
+      </div>
+
+      <script type="module">
+        import { timestamp, fetchPage, setUTC } from '/static/js/module.js';
+        setUTC();
+
+        const options = {
+          dateStyle: 'short',
+          hour12: false,
+        };
+        timestamp(options);
+
+        const main = document.querySelector('main');
+        main.addEventListener('submit', (e) => {
+          if (e.target.name === 'editAccount') {
+            e.preventDefault();
+
+            fetchPage(e.target, e.submitter, true)
+              .then((data) => {
+                  window.location.href = data.redirect;
+              });
+          }
+        });
+
+        main.addEventListener('click', (e) => {
+          const eBtn = e.target.closest('button');
+          if (eBtn) {
+            if (eBtn.id === 'delBtn') document.querySelector("#delDial").showModal();
+
+            const dialog = eBtn.closest('dialog');
+            if (dialog && eBtn.name == 'cancel') {
+              dialog.querySelector('form').reset();
+              dialog.close();
+            }
+          }
+        });
+      </script>
+{% endblock %}
