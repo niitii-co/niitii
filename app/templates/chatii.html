@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% import "macros/_macros.html" as macros %}
+
+{% block content %}
+      <div class="min-h-[75svh] max-w-sm mx-auto">
+        <form action="" id="form" method="POST" class="flex flex-col gap-y-4">
+          <input name="csrf_token" type="hidden" value="{{ csrf_token() }}">
+          <div>
+            <label for="name" class="block text-sm/6">{{ _('Name') }}</label>
+            <input type="text" id="name" name="name" maxlength="16" value="{{current_user.username if not name else name}}" autocomplete="on" class="block w-full border border-gray-400 rounded-md px-3 py-1.5 outline outline-1 sm:text-sm/6" required/>
+          </div>
+          <div>
+            <label for="code" class="block text-sm/6">{{ _('Code') }}</label>
+            <input type="text" id="code" name="code" value="{{code}}" maxlength="8" autocomplete="off" class="block w-full border border-gray-400 rounded-md px-3 py-1.5 outline outline-1 sm:text-sm/6"/>
+            <div class="mt-1">
+              <span id="errorMsg" class="text-red-500 hidden">{{ _('required') }}</span>
+              {% if err_msg %}
+              <span id="notFound" class="text-red-500">{{ err_msg }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <button type="submit" name="join" value="join" class="{{ macros.submitClass('blue') }}">{{ _('Join Room') }}</button>
+            <button type="submit" name="create" value="create" class="{{ macros.submitClass('blue') }}">{{ _('Create Room') }}</button>
+          </div>
+        </form>
+      </div>
+
+      <script type="module">
+        document.getElementById('form').addEventListener('submit', function(e) {
+          const eBtn = e.submitter;
+
+          if (eBtn && eBtn.name === 'join') {
+            const codeInput = document.querySelector('#code');
+            const errorMsg = document.querySelector('#errorMsg');
+            const notFound = document.querySelector('#notFound');
+
+            if (!codeInput.value.trim()) {
+              e.preventDefault();
+
+              if (notFound) notFound.classList.add('hidden');
+              errorMsg.classList.remove('hidden');
+              codeInput.focus();
+            }
+          }
+        });
+      </script>
+{% endblock %}
